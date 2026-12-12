@@ -67,10 +67,15 @@ function jayTrim(e){const b=e.body;
  box(e,b,0xc7ced6,.4,.03,.06,0,1.975,.16,{m:.9,r:.2});                     /* silver brow */
  box(e,b,0x66f0ff,.2,.2,.03,0,1.3,.215,{e:1})}                             /* glowing chest core */
 
+function redTrim(e){const b=e.body;
+ box(e,b,0x8a2a1a,.39,.045,.06,0,1.97,.16,{m:.4});                         /* dark red brow over the screen */
+ for(const s of[-1,1]){box(e,b,0xff3a2a,.035,.14,.2,s*.2,1.78,0,{e:1});box(e,b,0xc42a1c,.05,.2,.24,s*.195,1.78,0,{m:.4})}}
+
 const _me=makeEnemy;
 makeEnemy=function(type,x,z){const e=_me(type,x,z);
  try{
-  if(type==='bluebot'){if(FACE.blue.ok){photo(e,'blue');blueTrim(e)}else blueFace(e)}
+  if(type==='brawler'){if(FACE.jay.ok){photo(e,'jay');redTrim(e)}}
+  else if(type==='bluebot'){if(FACE.blue.ok){photo(e,'blue');blueTrim(e)}else blueFace(e)}
   else if(type==='jayboss'){if(FACE.jay.ok){photo(e,'jay');jayTrim(e)}else jayFace(e)}
  }catch(err){console.warn('jaybot',err)}
  return e};
