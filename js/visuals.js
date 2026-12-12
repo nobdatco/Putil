@@ -1,4 +1,4 @@
-/* Sarhad Siege · looks only. Sky, light and enemy armour details.
+/* Jay Bohol · looks only. Sky, light and enemy armour details.
    Nothing here touches gameplay: the extra enemy parts are never added to e.hits, so hitboxes, damage and AI stay exactly the same. */
 
 /* ---------- renderer + light ---------- */
