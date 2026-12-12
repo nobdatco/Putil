@@ -1,4 +1,4 @@
-/* Sarhad Siege · Controls screen (change keys) and HUD layout editor (move and resize the HUD and touch buttons). */
+/* Jay Bohol · Controls screen (change keys) and HUD layout editor (move and resize the HUD and touch buttons). */
 const BIND_LABELS=[['fwd','Move forward'],['back','Move back'],['left','Move left'],['right','Move right'],['jump','Jump'],['crouch','Slide / crouch'],['sprint','Sprint (hold)'],['sprintToggle','Sprint on/off'],['reload','Reload'],['inspect','Inspect weapon'],['pri','Primary weapon'],['sec','Secondary weapon'],['swap','Swap weapon'],['strike','Drone strike'],['ammo','Buy spare ammo'],['pause','Pause']];
 const CTL={wait:null,
  open(){this.wait=null;this.render();$('ctlMsg').textContent='';show('ctl')},
@@ -16,31 +16,42 @@ $('sCtl').onclick=()=>CTL.open();
 
 /* ---------- HUD layout ---------- */
 const LAYOUT_IDS=['hHp','hAm','hCash','hTop','tFire','tJump','tSlide','tAim','tRel','tSwap','tStrike','tPause'];
+const LAYOUT_NAMES={hHp:'Health',hAm:'Ammo',hCash:'Score',hTop:'Wave banner',tFire:'FIRE',tJump:'JUMP',tSlide:'SLIDE',tAim:'AIM',tRel:'R',tSwap:'SWAP',tStrike:'DRONE',tPause:'II'};
+const okLay=v=>v&&isFinite(v.x)&&isFinite(v.y)&&isFinite(v.s)&&v.x>=0&&v.x<=1&&v.y>=0&&v.y<=1&&v.s>=.3&&v.s<=2.5;
 function applyLayout(L){L=L||SETTINGS.layout||{};
  for(const id of LAYOUT_IDS){const el=$(id),v=L[id];if(!el)continue;
-  if(v){Object.assign(el.style,{left:(v.x*100)+'%',top:(v.y*100)+'%',right:'auto',bottom:'auto',marginTop:'0',transform:'translate(-50%,-50%) scale('+v.s+')'})}
+  if(okLay(v)){Object.assign(el.style,{left:(v.x*100)+'%',top:(v.y*100)+'%',right:'auto',bottom:'auto',marginTop:'0',transform:'translate(-50%,-50%) scale('+v.s+')'})}
   else for(const k of['left','top','right','bottom','marginTop','transform'])el.style[k]=''}}
-const HED={work:null,sel:null,drag:null,back:null,
- open(){this.back=document.querySelector('.scr.on:not(#hud)');this.work=JSON.parse(JSON.stringify(SETTINGS.layout||{}));this.sel=null;
+/* The editor draws its own boxes on a dark stage, so you can always see and move every part, even when the real HUD is hidden. */
+const HED={work:null,sel:null,drag:null,def:{},
+ open(){this.work={};const cur=SETTINGS.layout||{};for(const id of LAYOUT_IDS)if(okLay(cur[id]))this.work[id]=Object.assign({},cur[id]);this.sel=null;
   for(const s of SCREENS)if(s!=='hud')$(s).classList.remove('on');$('hud').classList.add('on');
   if(!$('hHpN').textContent)$('hHpN').textContent='150';if(!$('hAmmo').textContent||$('hAmmo').textContent==='0'){$('hAmmo').textContent='24';$('hRes').textContent='/ 96';$('hWep').textContent='Assault Rifle'}
-  if(!$('hScore').textContent||$('hScore').textContent==='0')$('hScore').textContent='0';if(!$('hMap').textContent){$('hMap').textContent='Map name';$('hWave').textContent='Wave 1'}
-  document.body.classList.add('hudedit');for(const id of LAYOUT_IDS)$(id).classList.add('edt');this.syncSize()},
- close(save){if(save){SETTINGS.layout=this.work;saveSettings()}applyLayout();document.body.classList.remove('hudedit');for(const id of LAYOUT_IDS)$(id).classList.remove('edt','sel');
-  $('hud').classList.remove('on');CTL.open();$('ctlMsg').textContent=save?'HUD layout saved.':''},
- entry(id){if(!this.work[id]){const r=$(id).getBoundingClientRect();this.work[id]={x:(r.left+r.width/2)/innerWidth,y:(r.top+r.height/2)/innerHeight,s:1}}return this.work[id]},
- select(id){this.sel=id;for(const i of LAYOUT_IDS)$(i).classList.toggle('sel',i===id);this.syncSize()},
- syncSize(){$('edSize').value=this.sel&&this.work[this.sel]?this.work[this.sel].s:1;$('edSize').disabled=!this.sel}
+  if(!$('hScore').textContent)$('hScore').textContent='0';if(!$('hMap').textContent){$('hMap').textContent='Map name';$('hWave').textContent='Wave 1 of 4 · 8 hostiles'}
+  document.body.classList.add('hudedit');applyLayout({});
+  /* measure where every part sits by default */
+  this.def={};for(const id of LAYOUT_IDS){const el=$(id),r=el.getBoundingClientRect();this.def[id]={x:(r.left+r.width/2)/innerWidth,y:(r.top+r.height/2)/innerHeight,w:Math.max(r.width,36),h:Math.max(r.height,36),c:el.classList.contains('tb')}}
+  this.build();this.syncSize()},
+ build(){const st=$('hedStage');st.innerHTML='';
+  for(const id of LAYOUT_IDS){const d=this.def[id],h=document.createElement('div');h.className='hedH'+(d.c?' circ':'');h.id='hed_'+id;h.textContent=LAYOUT_NAMES[id];h.style.width=d.w+'px';h.style.height=d.h+'px';st.appendChild(h);this.place(id);this.wire(h,id)}},
+ val(id){return this.work[id]||{x:this.def[id].x,y:this.def[id].y,s:1}},
+ place(id){const v=this.val(id),h=$('hed_'+id);h.style.left=(v.x*100)+'%';h.style.top=(v.y*100)+'%';h.style.transform='translate(-50%,-50%) scale('+v.s+')'},
+ wire(h,id){
+  h.addEventListener('pointerdown',e=>{e.preventDefault();const v=this.val(id);this.work[id]=Object.assign({},v);this.select(id);this.drag={id,dx:e.clientX-v.x*innerWidth,dy:e.clientY-v.y*innerHeight};try{h.setPointerCapture(e.pointerId)}catch(_){}});
+  h.addEventListener('pointermove',e=>{const d=this.drag;if(!d||d.id!==id)return;const v=this.work[id];v.x=clamp((e.clientX-d.dx)/innerWidth,.03,.97);v.y=clamp((e.clientY-d.dy)/innerHeight,.03,.97);this.place(id)});
+  const up=()=>{this.drag=null};h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)},
+ select(id){this.sel=id;for(const i of LAYOUT_IDS)$('hed_'+i).classList.toggle('sel',i===id);this.syncSize()},
+ size(s){if(!this.sel)return;const v=this.work[this.sel]=Object.assign({},this.val(this.sel));v.s=clamp(Math.round(s*20)/20,.4,2.2);this.place(this.sel);this.syncSize()},
+ syncSize(){const v=this.sel?this.val(this.sel):null;$('edSize').value=v?v.s:1;$('edSize').disabled=!this.sel;$('edMinus').disabled=!this.sel;$('edPlus').disabled=!this.sel;$('edName').textContent=this.sel?LAYOUT_NAMES[this.sel]+' · '+Math.round(v.s*100)+'%':'Tap a box'},
+ close(save){if(save){const L={};for(const id of LAYOUT_IDS)if(okLay(this.work[id]))L[id]=this.work[id];SETTINGS.layout=L;saveSettings()}
+  $('hedStage').innerHTML='';applyLayout();document.body.classList.remove('hudedit');
+  $('hud').classList.remove('on');CTL.open();$('ctlMsg').textContent=save?'HUD layout saved.':''}
 };
-for(const id of LAYOUT_IDS){const el=$(id);
- el.addEventListener('pointerdown',e=>{if(!document.body.classList.contains('hudedit'))return;e.preventDefault();e.stopPropagation();
-  const v=HED.entry(id);HED.select(id);HED.drag={id,dx:e.clientX-v.x*innerWidth,dy:e.clientY-v.y*innerHeight};try{el.setPointerCapture(e.pointerId)}catch(_){}applyLayout(HED.work)});
- el.addEventListener('pointermove',e=>{const d=HED.drag;if(!d||d.id!==id)return;const v=HED.work[id];
-  v.x=clamp((e.clientX-d.dx)/innerWidth,.02,.98);v.y=clamp((e.clientY-d.dy)/innerHeight,.02,.98);applyLayout(HED.work)});
- const up=()=>{HED.drag=null};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
-$('edSize').addEventListener('input',()=>{if(!HED.sel)return;HED.entry(HED.sel).s=+$('edSize').value;applyLayout(HED.work)});
+$('edSize').addEventListener('input',()=>HED.size(+$('edSize').value));
+$('edMinus').onclick=()=>{if(HED.sel)HED.size(HED.val(HED.sel).s-.1)};
+$('edPlus').onclick=()=>{if(HED.sel)HED.size(HED.val(HED.sel).s+.1)};
 $('edSave').onclick=()=>HED.close(true);$('edCancel').onclick=()=>HED.close(false);
-$('edReset').onclick=()=>{HED.work={};HED.select(null);applyLayout(HED.work)};
+$('edReset').onclick=()=>{HED.work={};HED.sel=null;for(const id of LAYOUT_IDS){$('hed_'+id).classList.remove('sel');HED.place(id)}HED.syncSize()};
 $('ctlEdit').onclick=()=>HED.open();
 $('ctlLayReset').onclick=()=>{SETTINGS.layout={};saveSettings();applyLayout();$('ctlMsg').textContent='HUD layout is back to default.'};
 applyLayout();
