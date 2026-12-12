@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c252e"/><stop offset="1" stop-color="#07090b"/></linearGradient>
+<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dea6"/><stop offset=".5" stop-color="#e8c98a"/><stop offset="1" stop-color="#9c7b3e"/></linearGradient>
+<linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c3ccd4"/><stop offset=".55" stop-color="#7d8994"/><stop offset="1" stop-color="#d9e0e6"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="96" fill="#0b0e11"/>
+<path d="M256 28 L452 92 V250 C452 360 372 438 256 486 C140 438 60 360 60 250 V92 Z" fill="url(#rim)"/>
+<path d="M256 56 L426 112 V250 C426 345 356 414 256 456 C156 414 86 345 86 250 V112 Z" fill="url(#bg)"/>
+<path d="M256 84 L282 110 L256 136 L230 110 Z" fill="#e8c98a"/>
+<g fill="none" stroke="url(#steel)" stroke-width="38" stroke-linejoin="miter" stroke-linecap="butt">
+<path d="M236 180 H130 L118 192 V273.0 L130 285.0 H224 L236 297.0 V378 L224 390 H118"/><path d="M394 180 H288 L276 192 V273.0 L288 285.0 H382 L394 297.0 V378 L382 390 H276"/>
+</g>
+</svg>

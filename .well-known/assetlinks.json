@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.sarhadseige2.twa",
+      "sha256_cert_fingerprints": [
+        "6A:FD:EF:59:55:B2:C6:03:69:03:B2:C4:D2:65:89:21:09:40:55:9B:17:0E:9F:AC:F7:2E:7D:44:CB:2E:16:BC"
+      ]
+    }
+  }
+]

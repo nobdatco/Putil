@@ -1,0 +1,7 @@
+{
+  "headers": [
+    {"source": "/.well-known/assetlinks.json", "headers": [{"key": "Content-Type", "value": "application/json"}]},
+    {"source": "/download/(.*).apk", "headers": [{"key": "Content-Type", "value": "application/vnd.android.package-archive"}, {"key": "Content-Disposition", "value": "attachment; filename=\"SarhadSiege.apk\""}]},
+    {"source": "/sw.js", "headers": [{"key": "Cache-Control", "value": "no-cache"}]}
+  ]
+}

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Sarhad Siege</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="claude:search" content="Sarhad Siege is a fast first-person shooter that runs in the browser, made by Jay Bohol. Players sign in, pick from thirteen low-poly weapons including a crossbow, flare gun and throwing daggers, then slide, slide-jump and fast-fall across border-themed arenas while fighting three waves of brawlers, shooters, drones, spray spammers, a Juggernaut mini-boss and a flying Titan boss. It has an animated SS intro, a main menu whose scene changes every few seconds, an armory shop, settings and an online leaderboard.">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#0b0e11">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/ui2.css">
+<link rel="stylesheet" href="css/duel.css">
+</head><body>
+<div id="intro" class="scr on">
+  <div id="studio" class="tt">Jay Bohol<small>presents</small></div>
+  <div id="logo" class="tt"><span>S</span><span class="x">ARHAD&nbsp;</span><span>S</span><span class="x">IEGE</span></div>
+  <div id="iload"><div class="bar"><i id="ibar"></i></div><div id="istat">Loading</div></div>
+  <div id="skip">Click to skip</div>
+</div>
+<div id="load" class="scr"><div class="mid"><div id="lmap" class="tt">Sarhad Siege</div><div id="lsub"></div><div class="bar"><i id="lbar"></i></div><div id="lpct">0%</div><div id="ltip"></div></div><div class="brand">Made by Jay Bohol</div></div>
+<div id="login" class="scr"><div class="col">
+  <h1 class="tt"><small>EPIC STUDIOS</small>Sarhad Siege</h1>
+  <div id="onlineBox" style="display:contents">
+  <div class="tag">Online account</div>
+  <button class="btn pri" id="gClaude">Continue with Claude account</button>
+  <div id="cs" hidden><label class="fld">Pick a callsign<input id="csName" maxlength="16" autocomplete="nickname" placeholder="e.g. Shaheen_07"></label><button class="btn sm pri" id="csGo">Create profile</button></div>
+  </div>
+  <div class="tag" id="localTag">Local account</div>
+  <form id="lf" autocomplete="on">
+   <label class="fld">Username<input id="lu" maxlength="16" autocomplete="username"></label>
+   <label class="fld">Password<input id="lp" type="password" autocomplete="current-password"></label>
+   <div class="two"><button class="btn sm pri" id="lIn" type="submit">Sign in</button><button class="btn sm" id="lNew" type="button">Create account</button></div>
+  </form>
+  <p class="msg" id="lMsg" role="status"></p>
+  <p class="note" id="dbNote"></p>
+</div></div>
+<div id="menu" class="scr"><div class="col">
+  <h1 class="tt"><small>EPIC STUDIOS PRESENTS</small>Sarhad Siege</h1>
+  <div class="who" id="mWho"></div>
+  <div class="cash" id="mCash"></div>
+  <button class="btn pri" id="bPlay">Play</button>
+  <button class="btn" id="bDuel">Duels</button>
+  <button class="btn" id="bArm">Armory</button>
+  <button class="btn" id="bLb">Leaderboard</button>
+  <button class="btn" id="bSet">Settings</button>
+  <button class="btn" id="bAdmin" hidden>Control panel</button>
+  <a class="btn" id="bApk" href="/download/SarhadSiege.apk" download="SarhadSiege.apk" hidden>Download Android app</a>
+  <button class="btn" id="bOut">Sign out</button>
+  <div class="motd" id="motd" hidden></div>
+  <button class="onl" id="mOnline" hidden></button>
+  <div class="spacer"></div>
+  <div class="foot" id="mProg"></div><div class="foot" id="mCtl"></div><div class="foot">Made by Jay Bohol</div>
+</div><div id="mapName" class="tt"></div></div>
+<div id="arm" class="scr"><div class="col wide">
+  <h2 class="tt">Armory</h2><div class="cash" id="aCash"></div><p class="note" id="aNote"></p>
+  <div class="tag">Primary</div><div class="wlist" id="aPri"></div>
+  <div class="tag">Secondary</div><div class="wlist" id="aSec"></div>
+  <div class="tag">Ability</div><div class="w"><b>Drone Strike</b><div class="act"><button class="btn sm" id="aStrike">$2000</button></div><span class="st" id="aStrikeInfo"></span></div>
+  <div class="tag">Spare ammo</div><div class="w"><b>Ammo pouch upgrade</b><div class="act"><button class="btn sm" id="aUp">$2000</button></div><span class="st" id="aUpInfo"></span></div>
+  <p class="note">In a match, press B (or open the pause menu) to refill spare ammo for $670.</p>
+  <button class="btn" id="aBack">Back</button>
+</div></div>
+<div id="lb" class="scr"><div class="col wide">
+  <h2 class="tt">Leaderboard</h2><div class="tabs" id="lbTabs"><button data-by="best" class="on">Best score</button><button data-by="dmg">Damage</button><button data-by="kills">Kills</button><button data-by="maps">Wins</button><button data-by="cash">Money</button><button data-by="duel">Duels</button></div><div class="note" id="lbNote"></div>
+  <div class="scroll"><table class="lbt" id="lbTable"><thead><tr><th>#</th><th>Player</th><th data-c="best">Best</th><th data-c="dmg">Damage</th><th data-c="kills">Kills</th><th data-c="maps">Wins</th><th data-c="cash">Money</th></tr></thead><tbody id="lbBody"></tbody></table></div>
+  <button class="btn" id="lbBack">Back</button>
+</div></div>
+<div id="admin" class="scr"><div class="col wide xwide">
+  <h2 class="tt">Control panel</h2><p class="note">Only you, the owner, can see this. Changes save to the game database straight away.</p>
+  <div class="stats" id="adStats"></div>
+  <p class="msg" id="adMsg" role="status"></p>
+  <div class="tag">Players</div>
+  <div class="scroll"><table class="lbt"><thead><tr><th>#</th><th>Player</th><th>Best</th><th>Damage</th><th>Kills</th><th>Wins</th><th>Money</th><th></th></tr></thead><tbody id="adBody"></tbody></table></div>
+  <div class="tag">Banned players</div><div class="wlist" id="adBans"></div>
+  <div class="tag">Give weapons</div>
+  <form id="adFindF" class="two"><label class="fld" style="margin:0"><input id="adName" maxlength="16" placeholder="Player username" autocomplete="off"></label><button class="btn sm pri" id="adFind" type="submit">Find player</button></form>
+  <div class="wlist" id="adGive"></div>
+  <div class="tag">Main menu announcement</div>
+  <textarea id="adMotd" maxlength="200" rows="2" placeholder="e.g. Double cash weekend!"></textarea>
+  <div class="two"><button class="btn sm pri" id="adSave">Save announcement</button><button class="btn sm" id="adClear">Clear</button></div>
+  <button class="btn" id="adBack">Back</button>
+</div></div>
+<div id="duel" class="scr"><div class="col wide">
+  <h2 class="tt">Duels</h2>
+  <p class="note">One real player, first to 5 rounds. You both vote for the map when the match is found.</p>
+  <input type="hidden" id="dMap" value="any">
+  <div class="dload"><div class="tag">Your loadout</div><label class="row">Primary <select id="dPri"></select></label><label class="row">Secondary <select id="dSec"></select></label></div>
+  <button class="btn pri" id="dFind">Find opponent</button>
+  <div class="tag" id="dOnTag">Online now</div>
+  <div class="wlist" id="dOnline"></div>
+  <div class="tag">Play a friend</div>
+  <button class="btn" id="dHost">Make a private room</button>
+  <div id="dRoom" class="tt"></div>
+  <form id="dJoinF" class="two" onsubmit="return false"><label class="fld" style="margin:0"><input id="dCode" maxlength="5" placeholder="Room code" autocomplete="off" style="text-transform:uppercase"></label><button class="btn sm" id="dJoin" type="button">Join room</button></form>
+  <p class="msg" id="dMsg" role="status"></p>
+  <button class="btn" id="dCancel" hidden>Stop searching</button>
+  <button class="btn" id="dBack">Back</button>
+</div></div>
+<div id="dvote" class="scr"><div class="vwrap">
+  <div class="vtop"><div id="vMe"></div><div class="vvs">VS</div><div id="vOp"></div></div>
+  <h2 class="tt">Vote for the map</h2>
+  <div class="vtimer"><b id="vTime"></b><div class="vbar"><i id="vBar"></i></div></div>
+  <div id="vMaps"></div>
+  <p class="vhint" id="vHint"></p>
+  <p class="note">Same pick: that map. Different picks: a 50/50 coin flip between the two.</p>
+  <button class="btn sm" id="vLeave">Leave</button>
+</div></div>
+<div id="set" class="scr"><div class="col">
+  <h2 class="tt">Settings</h2>
+  <label class="row">Look sensitivity <output id="oSens"></output><input type="range" id="sSens" min="0.2" max="3" step="0.1"></label>
+  <label class="row">Field of view <output id="oFov"></output><input type="range" id="sFov" min="60" max="110" step="1"></label>
+  <label class="row">Sound volume <output id="oVol"></output><input type="range" id="sVol" min="0" max="1" step="0.05"></label>
+  <label class="row">GUI size <select id="sGui"><option value="auto">Auto</option><option value="0.8">Small</option><option value="1">Normal</option><option value="1.25">Large</option><option value="1.5">Extra large</option></select></label>
+  <label class="row">Graphics <select id="sQ"><option value="low">Low (best for phones)</option><option value="medium">Medium</option><option value="high">High</option><option value="epic">Epic</option><option value="ultra">Ultra</option></select></label>
+  <label class="chk"><input type="checkbox" id="sTouch"> Touch controls</label>
+  <label class="chk"><input type="checkbox" id="sAA"> Aim assist on touch screens</label>
+  <label class="chk"><input type="checkbox" id="sAuto"> Auto-shoot on touch screens (fires when your crosshair is on an enemy)</label>
+  <label class="chk"><input type="checkbox" id="sFps"> Show FPS</label>
+  <label class="row">Sharpness <select id="sSharp"><option value="auto">Auto (sharp, lowers only if FPS falls)</option><option value="full">Always full sharpness</option><option value="fast">Faster (softer picture)</option></select></label>
+  <p class="note">Ctrl toggles sprint on and off. Holding Shift also sprints.</p>
+  <button class="btn" id="sCtl">Controls &amp; HUD layout</button>
+  <button class="btn" id="sBack">Back</button>
+</div></div>
+<div id="ctl" class="scr"><div class="col wide">
+  <h2 class="tt">Controls</h2>
+  <p class="note">Click a key, then press the new key you want. Esc cancels. If the key is already used, the two actions swap.</p>
+  <div class="wlist" id="ctlList"></div>
+  <button class="btn sm" id="ctlReset">Reset keys to default</button>
+  <div class="tag">HUD layout</div>
+  <p class="note">Move and resize health, ammo, score, wave and the touch buttons. Works with mouse or finger.</p>
+  <div class="two"><button class="btn sm pri" id="ctlEdit">Edit HUD layout</button><button class="btn sm" id="ctlLayReset">Reset layout</button></div>
+  <p class="msg" id="ctlMsg" role="status"></p>
+  <button class="btn" id="ctlBack">Back</button>
+</div></div>
+<div id="edBar"><b>Edit HUD</b><span>Drag anything to move it. Tap one, then use the slider to resize it.</span><label>Size <input type="range" id="edSize" min="0.6" max="1.8" step="0.05" value="1"></label><button class="btn sm pri" id="edSave">Save</button><button class="btn sm" id="edReset">Reset</button><button class="btn sm" id="edCancel">Cancel</button></div>
+<div id="pause" class="scr"><div class="col">
+  <h2 class="tt">Paused</h2><div class="cash" id="pInfo"></div>
+  <button class="btn pri" id="pRes">Resume</button><button class="btn" id="pAmmo">Buy spare ammo</button><button class="btn" id="pSet">Settings</button><button class="btn" id="pQuit">Quit to menu</button>
+</div></div>
+<div id="over" class="scr"><div class="col">
+  <h2 class="tt" id="oT">Down</h2><div id="oDuel" hidden></div><div id="oS" class="lead"></div>
+  <button class="btn pri" id="oNext">Continue</button><button class="btn" id="oMenu">Main menu</button>
+</div></div>
+<div id="hud" class="scr">
+  <div id="scope"><div class="blur"></div><div class="lens"></div><div class="dot"></div></div><div id="dnums"></div>
+  <div class="pl" id="hCash"><span id="hScore">0</span><small id="hCashN"></small></div>
+  <div class="pl" id="hTop"><div id="hMap"></div><div id="hWave"></div></div>
+  <div id="boss"></div><div id="dbar"></div>
+  <div class="pl" id="hHp"><span id="hHpN">150</span><div class="bar"><i id="hHpB" style="width:100%"></i></div><small id="hSpr"></small></div>
+  <div class="pl" id="hAm"><div id="hWep"></div><span id="hAmmo">0</span> <span id="hRes"></span><div id="hRl"></div><div id="hStrike" style="display:none"></div></div>
+  <div id="slideFx"></div>
+  <div id="xh"><i></i><i></i><i></i><i></i></div><div id="hm"></div><div id="dmg"></div><div id="dir"></div><div id="msg"></div><div id="feed"></div>
+</div>
+<div id="tc" class="scr"><div id="stick"><i></i></div>
+  <div class="tb" id="tFire">FIRE</div><div class="tb" id="tJump">JUMP</div><div class="tb" id="tSlide">SLIDE</div><div class="tb" id="tAim">AIM</div><div class="tb" id="tRel">R</div><div class="tb" id="tSwap">SWAP</div><div class="tb" id="tStrike" style="display:none">DRONE</div><div class="tb" id="tPause">II</div>
+</div>
+<div id="inv" hidden><div id="invT"></div><div class="two"><button class="btn sm pri" id="invYes">Accept</button><button class="btn sm" id="invNo">Decline</button></div></div>
+<div id="fade"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/world.js"></script>
+<script src="js/weapons.js"></script>
+<script src="js/player.js"></script>
+<script src="js/enemies.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/waves.js"></script>
+<script src="js/visuals.js"></script>
+<script src="js/vendor/three-post.js"></script>
+<script src="js/graphics.js"></script>
+<script src="js/gunmodels.js"></script>
+<script src="js/gunsound.js"></script>
+<script src="js/gunanim.js"></script>
+<script src="js/enemymodels.js"></script>
+<script src="js/jaybot.js"></script>
+<script src="js/bigmaps.js"></script>
+<script src="js/props.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/perf.js"></script>
+<script src="js/duel.js"></script>
+<script src="js/rivalgun.js"></script>
+<script src="js/uifx.js"></script>
+<script src="js/main.js"></script>
+</body></html>
