@@ -1,4 +1,4 @@
-/* Sarhad Siege · made by Jay Bohol
+/* Jay Bohol · made by Jay Bohol
    Blue Brawler (blue robot with a friendly chrome face) and Jay Bot (the boss: blocky chrome face plate,
    dark hair and sunglasses). Looks only; behaviour comes from the Brawler and Juggernaut. */
 'use strict';
@@ -50,8 +50,28 @@ function jayFace(e){const b=e.body,HAIR=0x14100e;
  box(e,b,0x66f0ff,.2,.2,.03,0,1.3,.215,{e:1});
  if(e.visor)e.visor.visible=false;if(e.visorGlow){e.visorGlow.material.color.setHex(0x66f0ff)}}
 
+/* ---------- photo faces: the picture is a flat plate on the front of the robot's head (like a screen) ---------- */
+const FACE={blue:{url:'img/face-blue.jpg',ok:false},jay:{url:'img/face-jay.png',ok:false}};
+for(const k in FACE){const f=FACE[k];try{const t=new THREE.TextureLoader().load(f.url,()=>{f.ok=true},undefined,()=>{f.ok=false});
+ t.encoding=THREE.sRGBEncoding;t.anisotropy=4;f.mat=new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.05})}catch(err){}}
+function photo(e,which){const f=FACE[which],b=e.body;
+ box(e,b,0x12171c,.37,.37,.03,0,1.78,.172,{m:.5,r:.5});                    /* dark screen frame */
+ const p=new THREE.Mesh(new THREE.PlaneGeometry(.31,.33),f.mat);p.position.set(0,1.78,.19);b.add(p);
+ if(e.visor)e.visor.visible=false;if(e.visorGlow)e.visorGlow.visible=false}
+function blueTrim(e){const b=e.body;
+ box(e,b,0x1c4fa8,.39,.045,.06,0,1.97,.16,{m:.4});                         /* blue brow over the screen */
+ for(const s of[-1,1]){box(e,b,0x66f0ff,.035,.14,.2,s*.2,1.78,0,{e:1});box(e,b,0x1c4fa8,.05,.2,.24,s*.195,1.78,0,{m:.4})}
+ box(e,b,0x1c4fa8,.02,.2,.02,.12,1.99,-.05,{m:.4});box(e,b,0x66f0ff,.06,.06,.06,.12,2.1,-.05,{e:1})}
+function jayTrim(e){const b=e.body;
+ for(const s of[-1,1]){box(e,b,0x66f0ff,.035,.12,.14,s*.2,1.76,0,{e:1});box(e,b,0x1a4fc4,.05,.18,.2,s*.195,1.76,0,{m:.5})}
+ box(e,b,0xc7ced6,.4,.03,.06,0,1.975,.16,{m:.9,r:.2});                     /* silver brow */
+ box(e,b,0x66f0ff,.2,.2,.03,0,1.3,.215,{e:1})}                             /* glowing chest core */
+
 const _me=makeEnemy;
 makeEnemy=function(type,x,z){const e=_me(type,x,z);
- try{if(type==='bluebot')blueFace(e);else if(type==='jayboss')jayFace(e)}catch(err){console.warn('jaybot',err)}
+ try{
+  if(type==='bluebot'){if(FACE.blue.ok){photo(e,'blue');blueTrim(e)}else blueFace(e)}
+  else if(type==='jayboss'){if(FACE.jay.ok){photo(e,'jay');jayTrim(e)}else jayFace(e)}
+ }catch(err){console.warn('jaybot',err)}
  return e};
 })();
