@@ -71,6 +71,9 @@ function redTrim(e){const b=e.body;
  box(e,b,0x8a2a1a,.39,.045,.06,0,1.97,.16,{m:.4});                         /* dark red brow over the screen */
  for(const s of[-1,1]){box(e,b,0xff3a2a,.035,.14,.2,s*.2,1.78,0,{e:1});box(e,b,0xc42a1c,.05,.2,.24,s*.195,1.78,0,{m:.4})}}
 
+/* used by the duel to put a player's chosen face on their robot */
+window.JB={face(e,id){try{if(!FACE[id]||!FACE[id].ok)return false;photo(e,id);if(id==='blue')blueTrim(e);else{redTrim(e)}return true}catch(err){return false}}};
+
 const _me=makeEnemy;
 makeEnemy=function(type,x,z){const e=_me(type,x,z);
  try{
