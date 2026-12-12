@@ -1,4 +1,4 @@
-/* Sarhad Siege · enemy AI: Brawler, Shooter, Drone, Spray Spammer, Juggernaut (mini-boss), Titan (final boss) */
+/* Jay Bohol · enemy AI: Brawler, Shooter, Drone, Spray Spammer, Juggernaut (mini-boss), Titan (final boss) */
 const ENEMIES=[],SHOTS=[],BOMBS=[],PICKS=[];
 const ETYPE={
  brawler:{name:'Brawler',hp:75,score:100,cash:20,body:0x3b4046,trim:0xd2642a,visor:0xffa040,scale:1,speed:6.2,radius:.45},
