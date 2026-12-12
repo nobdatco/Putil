@@ -1,4 +1,4 @@
-/* Sarhad Siege · speed. Same picture, much less work for the computer.
+/* Jay Bohol · speed. Same picture, much less work for the computer.
    1. Each map is drawn as a few big meshes instead of hundreds of small ones (one per crate, post, rock...).
    2. Each enemy's armour pieces are joined into a few meshes per body part.
    3. Shaders are prepared on the loading screen, so the first enemy of each kind does not cause a hitch.
