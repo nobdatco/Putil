@@ -1,4 +1,4 @@
-/* Sarhad Siege · detailed enemy soldiers (looks only). Rounded armour, plate carriers, pouches, helmets with
+/* Jay Bohol · detailed enemy soldiers (looks only). Rounded armour, plate carriers, pouches, helmets with
    ear cups and mounts, gloves, knee pads and boots, plus a proper rifle. The old block bodies stay as the hitboxes
    (unchanged aim and damage) and as the far-away version, so crowds stay cheap: near enemies show the detailed
    model, far ones the simple one. Low graphics keeps the simple one. Shapes are shared and built once. */
