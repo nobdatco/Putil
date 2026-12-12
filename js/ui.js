@@ -1,7 +1,9 @@
-/* Sarhad Siege · UI: screens, HUD, menus, armory, settings, login, leaderboard, touch controls */
+/* Jay Bohol · UI: screens, HUD, menus, armory, settings, login, leaderboard, touch controls */
 const MODE={cur:'intro',setBack:'menu'};
-const SCREENS=['intro','load','login','menu','arm','lb','set','pause','over','hud','admin','ctl'];
-function show(id){for(const s of SCREENS)$(s).classList.toggle('on',s===id);$('tc').classList.toggle('on',id==='hud'&&!!SETTINGS.touch)}
+const SCREENS=['intro','load','login','menu','arm','lb','set','pause','over','hud','admin','ctl','acct'];
+/* on phones, go fullscreen when a match starts so the browser bars do not eat the screen */
+function goFull(){try{if(document.fullscreenElement||document.webkitFullscreenElement)return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f)return;const r=f.call(d,{navigationUI:'hide'});if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}} ).catch(()=>{})}catch(_){}}
+function show(id){for(const s of SCREENS)$(s).classList.toggle('on',s===id);$('tc').classList.toggle('on',id==='hud'&&!!SETTINGS.touch);if(id==='hud'&&SETTINGS.touch&&!document.body.classList.contains('hudedit'))goFull()}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function feed(t){const d=document.createElement('div');d.textContent=t;$('feed').prepend(d);setTimeout(()=>d.remove(),1600)}
 let msgT=0;function bigMsg(t,s){const m=$('msg');m.textContent=t;if(s){const sm=document.createElement('small');sm.textContent=s;m.appendChild(sm)}m.style.opacity=1;msgT=2.2}
@@ -32,7 +34,7 @@ function renderPauseInfo(){$('pInfo').textContent=MATCH.map.name+' · Wave '+MAT
 function resume(){MODE.cur='play';show('hud');if(!SETTINGS.touch)tryLock();initAudio()}
 function toMenu(){MATCH.quit();AUTH.loadMotd();AUTH.syncGifts();clearActors();MODE.cur='menu';show('menu');renderMenu();for(const k in VM)VM[k].visible=false;camera.fov=70;camera.updateProjectionMatrix();camera.rotation.set(0,0,0);camera.position.set(0,0,0);menuCycleT=0}
 function toLogin(){MODE.cur='login';show('login');$('lMsg').textContent='';$('cs').hidden=true;
- $('gClaude').disabled=true;$('onlineBox').hidden=true;$('localTag').textContent=AUTH.online?'Online account':'Account';if(AUTH.banned){$('lMsg').textContent='This account is banned from Sarhad Siege.';['gClaude','lIn','lNew','csGo'].forEach(i=>$(i).disabled=true)}
+ $('gClaude').disabled=true;$('onlineBox').hidden=true;$('localTag').textContent=AUTH.online?'Online account':'Account';if(AUTH.banned){$('lMsg').textContent='This account is banned from Jay Bohol.';['gClaude','lIn','lNew','csGo'].forEach(i=>$(i).disabled=true)}
  $('dbNote').textContent=AUTH.online?'Connected to the game server. Your account, progress and scores are saved online, so you can sign in from any device. New here? Type a username and password, then press Create account.':'The game server could not be reached, so your account, progress and scores are saved in this browser only.'}
 
 /* ---------- login ---------- */
