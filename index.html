@@ -12,16 +12,17 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/ui2.css">
 <link rel="stylesheet" href="css/duel.css">
+<link rel="stylesheet" href="css/landscape.css">
 </head><body>
 <div id="intro" class="scr on">
   <div id="studio" class="tt">Jay Bohol<small>presents</small></div>
-  <div id="logo" class="tt"><span>S</span><span class="x">ARHAD&nbsp;</span><span>S</span><span class="x">IEGE</span></div>
+  <div id="logo" class="tt"><span>J</span><span class="x">AY&nbsp;</span><span>B</span><span class="x">OHOL</span></div>
   <div id="iload"><div class="bar"><i id="ibar"></i></div><div id="istat">Loading</div></div>
   <div id="skip">Click to skip</div>
 </div>
 <div id="load" class="scr"><div class="mid"><div id="lmap" class="tt">Jay Bohol</div><div id="lsub"></div><div class="bar"><i id="lbar"></i></div><div id="lpct">0%</div><div id="ltip"></div></div><div class="brand">Made by Jay Bohol</div></div>
 <div id="login" class="scr"><div class="col">
-  <h1 class="tt"><small>EPIC STUDIOS</small>Jay Bohol</h1>
+  <h1 class="tt"><small>MADE BY</small>Jay Bohol</h1>
   <div id="onlineBox" style="display:contents">
   <div class="tag">Online account</div>
   <button class="btn pri" id="gClaude">Continue with Claude account</button>
@@ -37,7 +38,7 @@
   <p class="note" id="dbNote"></p>
 </div></div>
 <div id="menu" class="scr"><div class="col">
-  <h1 class="tt"><small>EPIC STUDIOS PRESENTS</small>Jay Bohol</h1>
+  <h1 class="tt"><small>MADE BY</small>Jay Bohol</h1>
   <div class="who" id="mWho"></div>
   <div class="cash" id="mCash"></div>
   <button class="btn pri" id="bPlay">Play</button>
@@ -46,7 +47,8 @@
   <button class="btn" id="bLb">Leaderboard</button>
   <button class="btn" id="bSet">Settings</button>
   <button class="btn" id="bAdmin" hidden>Control panel</button>
-  <a class="btn" id="bApk" href="/download/chess.apk" download="chess.apk" hidden>Download Android app</a>
+  <button class="btn" id="bAcct">Account</button>
+  <a class="btn" id="bApk" href="/download/SarhadSiege.apk" download="SarhadSiege.apk" hidden>Download Android app</a>
   <button class="btn" id="bOut">Sign out</button>
   <div class="motd" id="motd" hidden></div>
   <button class="onl" id="mOnline" hidden></button>
@@ -134,7 +136,17 @@
   <p class="msg" id="ctlMsg" role="status"></p>
   <button class="btn" id="ctlBack">Back</button>
 </div></div>
-<div id="edBar"><b>Edit HUD</b><span>Drag anything to move it. Tap one, then use the slider to resize it.</span><label>Size <input type="range" id="edSize" min="0.6" max="1.8" step="0.05" value="1"></label><button class="btn sm pri" id="edSave">Save</button><button class="btn sm" id="edReset">Reset</button><button class="btn sm" id="edCancel">Cancel</button></div>
+<div id="hedStage"></div>
+<div id="edBar"><b>Edit HUD</b><span>Tap a box, drag it to move it, then use − / + to resize it.</span><div class="edRow"><em id="edName">Tap a box</em><button class="btn sm" id="edMinus">−</button><input type="range" id="edSize" min="0.4" max="2.2" step="0.05" value="1"><button class="btn sm" id="edPlus">+</button></div><div class="edRow"><button class="btn sm pri" id="edSave">Save</button><button class="btn sm" id="edReset">Reset</button><button class="btn sm" id="edCancel">Cancel</button></div></div>
+<div id="acct" class="scr"><div class="col">
+  <h2 class="tt">Account</h2>
+  <div class="who" id="aWho"></div>
+  <div class="tag">Character face</div>
+  <div id="faceGrid"></div>
+  <p class="note" id="aMsg"></p>
+  <div class="spacer"></div>
+  <button class="btn" id="aBack">Back</button>
+</div></div>
 <div id="pause" class="scr"><div class="col">
   <h2 class="tt">Paused</h2><div class="cash" id="pInfo"></div>
   <button class="btn pri" id="pRes">Resume</button><button class="btn" id="pAmmo">Buy spare ammo</button><button class="btn" id="pSet">Settings</button><button class="btn" id="pQuit">Quit to menu</button>
@@ -180,6 +192,7 @@
 <script src="js/props.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/controls.js"></script>
+<script src="js/account.js"></script>
 <script src="js/admin.js"></script>
 <script src="js/perf.js"></script>
 <script src="js/duel.js"></script>
