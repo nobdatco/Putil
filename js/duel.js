@@ -1,4 +1,4 @@
-/* Sarhad Siege · 1v1 Duel: online, first to 5 kills.
+/* Jay Bohol · 1v1 Duel: online, first to 5 kills.
    Matchmaking and the handshake go through Supabase Realtime (a lobby and a room channel).
    Gameplay goes straight between the two browsers (WebRTC data channel), so it costs almost no
    Supabase messages. If the direct link cannot open, the match falls back to Realtime broadcast.
@@ -31,7 +31,7 @@ const DUEL={
  status(t){$('dMsg').textContent=t||''},
  searching(on){['dFind','dHost','dJoin','dCode','dMap','dPri','dSec','dBack'].forEach(i=>$(i).disabled=on);$('dCancel').hidden=!on;if(!on&&AUTH.kind!=='online')['dFind','dHost','dJoin','dCode'].forEach(i=>$(i).disabled=true)},
  myInfo(){const s=AUTH.save,pri=$('dPri').value,sec=$('dSec').value;
-  return{uid:AUTH.uid,name:AUTH.name,dev:MY_DEV(),map:$('dMap').value,pri:s.owned.includes(pri)?pri:'ar',sec:s.owned.includes(sec)?sec:'pistol',t:Date.now()}},
+  return{uid:AUTH.uid,name:AUTH.name,dev:MY_DEV(),face:myFace(),map:$('dMap').value,pri:s.owned.includes(pri)?pri:'ar',sec:s.owned.includes(sec)?sec:'pistol',t:Date.now()}},
 
  /* quick match: everyone searching sits in one presence list; each browser pairs the list the same way */
  findMatch(){
@@ -90,7 +90,7 @@ const DUEL={
    const o=host.uid===AUTH.uid?guest:host,lo=AUTH.uid<o.uid?AUTH.uid:o.uid,hi=AUTH.uid<o.uid?o.uid:AUTH.uid;
    this.role=host.uid===AUTH.uid?'host':'guest';this.map=host.map;this.id=lo+':'+hi+':c'+this.code.toLowerCase()+host.t.toString(36);this.opp=o;
   }else{const o=others.find(m=>this.id.includes(m.uid));if(!o)return;this.opp=o}
-  const o=this.opp;o.pri=W(o.pri).slot==='pri'?W(o.pri).id:'ar';o.sec=WEAPONS.some(w=>w.id===o.sec&&w.slot==='sec')?o.sec:'pistol';o.name=String(o.name||'Rival').slice(0,16);o.dev=o.dev==='mobile'?'mobile':'pc';
+  const o=this.opp;o.pri=W(o.pri).slot==='pri'?W(o.pri).id:'ar';o.sec=WEAPONS.some(w=>w.id===o.sec&&w.slot==='sec')?o.sec:'pistol';o.name=String(o.name||'Rival').slice(0,16);o.dev=o.dev==='mobile'?'mobile':'pc';o.face=cleanFace(o.face);
   if(!MAPS.some(m=>m.id===this.map))this.map=MAPS[0].id;
   this.status('Opponent found: '+o.name+'. Connecting…');this.connect();
  },
@@ -147,7 +147,7 @@ const DUEL={
   clearInterval(this.sendIv);this.sendIv=setInterval(()=>this.netTick(),this.net.kind==='p2p'?50:125);
   try{document.exitPointerLock()}catch(e){}
   this.voteEnd=performance.now()+DUEL_VOTE_TIME*1000;MODE.cur='dvote';show('dvote');$('dvote').classList.remove('rolling');
-  $('vMe').innerHTML=chip(AUTH.name,MY_DEV(),'me');$('vOp').innerHTML=chip(this.opp.name,this.opp.dev,'op');
+  $('vMe').innerHTML=chip(AUTH.name,MY_DEV(),'me',myFace());$('vOp').innerHTML=chip(this.opp.name,this.opp.dev,'op',this.opp.face);
   $('vMaps').innerHTML=MAPS.map(m=>{const c=x=>'#'+x.toString(16).padStart(6,'0');return '<button class="vmap" data-m="'+m.id+'" style="--sky:'+c(m.sky)+';--gr:'+c(m.ground)+'"><span class="vart"></span><b>'+esc(m.name)+'</b><small>'+esc(m.side)+'</small><span class="vv"></span></button>'}).join('');
   this.renderVote();SFX.wave();
   const t=()=>{if(!this.voting||this.resolved)return;const left=Math.max(0,Math.ceil((this.voteEnd-performance.now())/1000));$('vTime').textContent=left;
@@ -212,7 +212,7 @@ const DUEL={
   if(this.state==='done')return;this.state='done';clearInterval(this.sendIv);this.report(won?'win':'loss');
   this.tx({t:'q'},true);const o=this.opp?this.opp.name:'Rival',sc=this.my+' to '+this.their;
   const msg=why==='left'?o+' left the duel. You win '+sc+'.':(won?'You beat '+o+' '+sc+'.':o+' won '+this.their+' to '+this.my+'.')+' Duel results show on the Duels tab of the leaderboard.';
-  const res='<div class="dres">'+chip(AUTH.name,MY_DEV(),'me')+'<b>'+this.my+'</b><span>-</span><b>'+this.their+'</b>'+chip(o,this.opp?this.opp.dev:'pc','op')+'</div>';
+  const res='<div class="dres">'+chip(AUTH.name,MY_DEV(),'me',myFace())+'<b>'+this.my+'</b><span>-</span><b>'+this.their+'</b>'+chip(o,this.opp?this.opp.dev:'pc','op',this.opp?this.opp.face:'')+'</div>';
   this.later(()=>{this.teardown();endScreen(won?'Victory':'Defeat',msg,'Duel again',false);$('oDuel').innerHTML=res;$('oDuel').hidden=false;$('over').classList.toggle('dwin',won);$('over').classList.toggle('dlose',!won);DUEL.lastEnded=true},why==='left'?200:400);
  },
  oppLeftSoon(){this.later(()=>{if(this.active&&this.state!=='done'&&performance.now()-this.lastRx>4000)this.oppLeft()},4500)},
@@ -239,7 +239,7 @@ const DUEL={
  /* ---------- the rival on my screen ---------- */
  makeRival(){
   const e=makeEnemy('rival',0,0);e.remote=true;e.hp=e.max=150;e.T=Object.assign({},ETYPE.rival,{name:this.opp.name});
-  e.gun=gunIn(e.arms[1],.7);e.arms[1].rotation.x=-1.45;e.arms[0].rotation.x=-1.2;e.arms[0].rotation.z=-.45;
+  if(this.opp.face&&window.JB)JB.face(e,this.opp.face);e.gun=gunIn(e.arms[1],.7);e.arms[1].rotation.x=-1.45;e.arms[0].rotation.x=-1.2;e.arms[0].rotation.z=-.45;
   const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.font='600 34px Inter,sans-serif';x.textAlign='center';x.lineWidth=6;x.strokeStyle='rgba(0,0,0,.75)';x.strokeText(this.opp.name,128,44);x.fillStyle='#ffd27a';x.fillText(this.opp.name,128,44);
   const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));tag.scale.set(1.6,.4,1);tag.position.y=2.45;tag.renderOrder=5;e.g.add(tag);
   this.rival=e;return e},
@@ -292,7 +292,7 @@ const DUEL={
   const r=this.rival,hp=r?Math.max(0,Math.ceil(r.hp)):150;
   $('boss').innerHTML='<div class="bb duelbar"><span>'+esc(this.opp.name)+'</span><div class="bar"><i style="width:'+(hp/150*100)+'%"></i></div><b class="bhp">'+hp+' / 150 HP</b></div>'},
  bar(){const b=$('dbar');if(!b||!this.opp)return;
-  if(b.dataset.who!==this.id){b.dataset.who=this.id;b.innerHTML='<div class="dside me">'+chip(AUTH.name,MY_DEV(),'me')+'<b class="sc" id="dbMy">0</b><div class="dhp"><i id="dbMyHp"></i></div></div><div class="dmid"><div class="tm" id="dbT">1:30</div><div class="rd" id="dbR"></div></div><div class="dside op"><b class="sc" id="dbOp">0</b>'+chip(this.opp.name,this.opp.dev,'op')+'<div class="dhp"><i id="dbOpHp"></i></div></div>'}
+  if(b.dataset.who!==this.id){b.dataset.who=this.id;b.innerHTML='<div class="dside me">'+chip(AUTH.name,MY_DEV(),'me',myFace())+'<b class="sc" id="dbMy">0</b><div class="dhp"><i id="dbMyHp"></i></div></div><div class="dmid"><div class="tm" id="dbT">1:30</div><div class="rd" id="dbR"></div></div><div class="dside op"><b class="sc" id="dbOp">0</b>'+chip(this.opp.name,this.opp.dev,'op',this.opp.face)+'<div class="dhp"><i id="dbOpHp"></i></div></div>'}
   $('dbMy').textContent=this.my;$('dbOp').textContent=this.their;$('dbR').textContent='Round '+this.round+' · first to '+DUEL_TO;
   const t=this.state==='fight'?Math.max(0,Math.ceil((this.roundEnd-performance.now())/1000)):this.state==='count'?DUEL_ROUND_TIME:0;$('dbT').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');$('dbT').classList.toggle('low',this.state==='fight'&&t<=10);
   $('dbMyHp').style.width=Math.max(0,P.hp/P.maxHp*100)+'%';const rh=this.rival?Math.max(0,this.rival.hp):150;$('dbOpHp').style.width=(rh/150*100)+'%'}
@@ -301,7 +301,7 @@ const DUEL={
 const DEV_SVG={pc:'<svg viewBox="0 0 16 16" aria-label="PC"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 14h5M8 11v3" stroke="currentColor" stroke-width="1.6"/></svg>',
  mobile:'<svg viewBox="0 0 16 16" aria-label="Mobile"><rect x="4.2" y="1.2" width="7.6" height="13.6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="12.3" r=".9" fill="currentColor"/></svg>'};
 const initial=n=>String(n||'?').trim().charAt(0).toUpperCase()||'?';
-function chip(name,dev,side){return '<span class="dchip '+side+'"><span class="av">'+esc(initial(name))+'<i class="dev" title="'+(dev==='mobile'?'Playing on mobile':'Playing on PC')+'">'+(DEV_SVG[dev]||DEV_SVG.pc)+'</i></span><span class="nm">'+esc(String(name).slice(0,16))+'</span></span>'}
+function chip(name,dev,side,face){const fu=faceUrl(face);return '<span class="dchip '+side+'"><span class="av'+(fu?' face':'')+'"'+(fu?' style="background-image:url('+fu+')"':'')+'>'+(fu?'':esc(initial(name)))+'<i class="dev" title="'+(dev==='mobile'?'Playing on mobile':'Playing on PC')+'">'+(DEV_SVG[dev]||DEV_SVG.pc)+'</i></span><span class="nm">'+esc(String(name).slice(0,16))+'</span></span>'}
 setInterval(()=>{if(DUEL.active&&(MODE.cur==='play'||MODE.cur==='pause'))DUEL.bar()},250);
 /* end screen: the duel scoreboard only shows after a duel */
 {const _es=endScreen;endScreen=function(...a){$('oDuel').hidden=true;$('over').classList.remove('dwin','dlose');return _es(...a)}}
