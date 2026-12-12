@@ -1,4 +1,4 @@
-/* Sarhad Siege · match + wave manager. MATCH.mode is 'waves' now; a future 'duel' mode can reuse start/end/record. */
+/* Jay Bohol 路 match + wave manager. MATCH.mode is 'waves' now; a future 'duel' mode can reuse start/end/record. */
 const WAVES=4;
 const MATCH={mode:'waves',map:null,wave:0,score:0,cash:0,kills:0,state:'idle',queue:[],spawnT:0,breakT:0,total:0,spawned:0,mid:false,finale:false,
  start(m){Object.assign(this,{map:m,wave:0,score:0,cash:0,kills:0,dmg:0,state:'break',breakT:1.2,queue:[],mid:false,finale:false});
@@ -12,7 +12,7 @@ const MATCH={mode:'waves',map:null,wave:0,score:0,cash:0,kills:0,state:'idle',qu
   q.sort(()=>Math.random()-.5);
   if(w>1){const d=q.splice(q.indexOf('drone'),1)[0];q.push(d)} // a drone shows up early in every wave
   this.queue=q;this.total=q.length;this.spawned=0;this.spawnT=.5;this.state='fight';this.mid=false;this.finale=false;
-  SFX.wave();bigMsg('Wave '+w,['Easy','Medium','Hard','Final wave · everything they have'][w-1]);
+  SFX.wave();bigMsg('Wave '+w,['Easy','Medium','Hard','Final wave 路 everything they have'][w-1]);
   if(w===3)setTimeout(()=>{if(this.state==='fight'&&this.wave===3)this.spawnBoss('titan')},1500);
   if(w===4)setTimeout(()=>{if(this.state==='fight'&&this.wave===4)this.spawnBoss('jayboss')},1500);
   hudTop();
@@ -30,16 +30,16 @@ const MATCH={mode:'waves',map:null,wave:0,score:0,cash:0,kills:0,state:'idle',qu
   if(this.wave===WAVES&&!this.finale&&!this.queue.length&&!ENEMIES.some(e=>!e.boss)){this.finale=true;bigMsg('Final assault','Titan and Juggernaut incoming');setTimeout(()=>{if(this.state==='fight'){this.spawnBoss('titan');this.spawnBoss('jugg')}},1200)}
   const waveDone=!this.queue.length&&!ENEMIES.length&&(this.wave!==2||this.mid)&&(this.wave!==WAVES||this._finaleArrived);
   if(waveDone){
-   if(this.wave<WAVES){this.state='break';this.breakT=4;this.score+=250;this.cash+=75;for(const id in P.ammo){const w=W(id);P.ammo[id].res=Math.max(P.ammo[id].res,resMax(w))}bigMsg('Wave cleared','+250 score · +$75 · ammo restocked');hudAmmo();hudTop()}
+   if(this.wave<WAVES){this.state='break';this.breakT=4;this.score+=250;this.cash+=75;for(const id in P.ammo){const w=W(id);P.ammo[id].res=Math.max(P.ammo[id].res,resMax(w))}bigMsg('Wave cleared','+250 score 路 +$75 路 ammo restocked');hudAmmo();hudTop()}
    else this.finish(true);
   }
  },
- onKill(e,head){this.kills++;healPlayer(['brawler','bluebot','shooter','drone'].includes(e.type)?5:Math.round(rand(20,50)));this.score+=e.T.score+(head?25:0);this.cash+=e.T.cash+(head?5:0);feed('+'+(e.T.score+(head?25:0))+(head?' headshot':'')+(e.boss?' · '+e.T.name+' down':''));hudTop()},
+ onKill(e,head){this.kills++;healPlayer(['brawler','bluebot','shooter','drone'].includes(e.type)?5:Math.round(rand(20,50)));this.score+=e.T.score+(head?25:0);this.cash+=e.T.cash+(head?5:0);feed('+'+(e.T.score+(head?25:0))+(head?' headshot':'')+(e.boss?' 路 '+e.T.name+' down':''));hudTop()},
  finish(won){
   if(this.state==='done')return;this.state='done';
   if(won){this.score+=1000;this.cash+=300;SFX.wave()}
   const rec=AUTH.recordMatch({score:this.score,kills:this.kills,cash:this.cash,dmg:this.dmg,won,map:this.map.id});
-  const msg=(won?this.map.name+' is secured. ':'Taken down on wave '+this.wave+' at '+this.map.name+'. ')+'Score '+this.score+' · '+this.kills+' kills · +$'+this.cash+(rec.newBest?' · New personal best!':'');
+  const msg=(won?this.map.name+' is secured. ':'Taken down on wave '+this.wave+' at '+this.map.name+'. ')+'Score '+this.score+' 路 '+this.kills+' kills 路 +$'+this.cash+(rec.newBest?' 路 New personal best!':'');
   setTimeout(()=>endScreen(won?'Border secured':'You were taken down',msg,won?'Next border':'Try again',won),won?1600:200);
  },
  quit(){if(this.state==='fight'||this.state==='break'){this.state='done';AUTH.recordMatch({score:this.score,kills:this.kills,cash:this.cash,dmg:this.dmg,won:false,map:this.map.id})}}
