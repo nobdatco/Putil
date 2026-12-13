@@ -33,7 +33,7 @@ function pauseGame(){if(MODE.cur!=='play')return;MODE.cur='pause';mouseL=mouseR=
 function renderPauseInfo(){$('pInfo').textContent=MATCH.map.name+' · Wave '+MATCH.wave+' · Score '+MATCH.score+' · Cash $'+cashAvail();$('pAmmo').textContent='Buy spare ammo · $'+AMMO_REFILL;$('pAmmo').disabled=cashAvail()<AMMO_REFILL}
 function resume(){MODE.cur='play';show('hud');if(!SETTINGS.touch)tryLock();initAudio()}
 function toMenu(){MATCH.quit();AUTH.loadMotd();AUTH.syncGifts();clearActors();MODE.cur='menu';show('menu');renderMenu();for(const k in VM)VM[k].visible=false;camera.fov=70;camera.updateProjectionMatrix();camera.rotation.set(0,0,0);camera.position.set(0,0,0);menuCycleT=0}
-function toLogin(){MODE.cur='login';show('login');$('lMsg').textContent='';$('cs').hidden=true;
+function toLogin(){MODE.cur='login';show('login');$('lMsg').textContent='';$('cs').hidden=true;$('fp').hidden=true;$('lForgot').hidden=false;
  $('gClaude').disabled=true;$('onlineBox').hidden=true;$('localTag').textContent=AUTH.online?'Online account':'Account';if(AUTH.banned){$('lMsg').textContent='This account is banned from Jay Bohol.';['gClaude','lIn','lNew','csGo'].forEach(i=>$(i).disabled=true)}
  $('dbNote').textContent=AUTH.online?'Connected to the game server. Your account, progress and scores are saved online, so you can sign in from any device. New here? Type a username and password, then press Create account.':'The game server could not be reached, so your account, progress and scores are saved in this browser only.'}
 
