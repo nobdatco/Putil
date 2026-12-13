@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="css/ui2.css">
 <link rel="stylesheet" href="css/duel.css">
 <link rel="stylesheet" href="css/landscape.css">
+<link rel="stylesheet" href="css/extras.css">
 </head><body>
 <div id="intro" class="scr on">
   <div id="studio" class="tt">Jay Bohol<small>presents</small></div>
@@ -35,6 +36,16 @@
    <div class="two"><button class="btn sm pri" id="lIn" type="submit">Sign in</button><button class="btn sm" id="lNew" type="button">Create account</button></div>
   </form>
   <p class="msg" id="lMsg" role="status"></p>
+  <button class="btn sm" id="lForgot" type="button">Forgot password?</button>
+  <form id="fp" hidden autocomplete="off">
+   <div class="tag">Reset your password</div>
+   <p class="note">Type your username, the recovery code you saved in Account, and a new password. No recovery code? Ask the game owner to reset your password.</p>
+   <label class="fld">Username<input id="fpUser" maxlength="16" autocomplete="username"></label>
+   <label class="fld">Recovery code<input id="fpCode" maxlength="64" autocomplete="off"></label>
+   <label class="fld">New password<input id="fpPass" type="password" autocomplete="new-password"></label>
+   <div class="two"><button class="btn sm pri" id="fpGo" type="submit">Reset password</button><button class="btn sm" id="fpCancel" type="button">Cancel</button></div>
+   <p class="msg" id="fpMsg" role="status"></p>
+  </form>
   <p class="note" id="dbNote"></p>
 </div></div>
 <div id="menu" class="scr"><div class="col">
@@ -76,9 +87,18 @@
   <div class="tag">Players</div>
   <div class="scroll"><table class="lbt"><thead><tr><th>#</th><th>Player</th><th>Best</th><th>Damage</th><th>Kills</th><th>Wins</th><th>Money</th><th></th></tr></thead><tbody id="adBody"></tbody></table></div>
   <div class="tag">Banned players</div><div class="wlist" id="adBans"></div>
-  <div class="tag">Give weapons</div>
+  <div class="tag">Player tools: weapons, money, password</div>
   <form id="adFindF" class="two"><label class="fld" style="margin:0"><input id="adName" maxlength="16" placeholder="Player username" autocomplete="off"></label><button class="btn sm pri" id="adFind" type="submit">Find player</button></form>
   <div class="wlist" id="adGive"></div>
+  <div class="tag">Character faces for all players</div>
+  <p class="note">Faces you add here show up in every player's Account screen. Pictures are cropped square and shrunk automatically.</p>
+  <form id="adFaceF" autocomplete="off">
+   <div class="two"><label class="fld" style="margin:0"><input id="adFaceName" maxlength="16" placeholder="Face name"></label><label class="fld" style="margin:0"><input id="adFaceNote" maxlength="24" placeholder="Short note (optional)"></label></div>
+   <label class="fld" style="margin:8px 0 0"><input id="adFaceFile" type="file" accept="image/*"></label>
+   <div id="adFacePrev"></div>
+   <button class="btn sm pri" id="adFaceAdd" type="submit">Add face</button>
+  </form>
+  <div class="wlist" id="adFaces"></div>
   <div class="tag">Main menu announcement</div>
   <textarea id="adMotd" maxlength="200" rows="2" placeholder="e.g. Double cash weekend!"></textarea>
   <div class="two"><button class="btn sm pri" id="adSave">Save announcement</button><button class="btn sm" id="adClear">Clear</button></div>
@@ -143,9 +163,21 @@
   <div class="who" id="aWho"></div>
   <div class="tag">Character face</div>
   <div id="faceGrid"></div>
-  <p class="note" id="aMsg"></p>
+  <button class="btn sm pri" id="faceSave" type="button" disabled>Save face</button>
+  <p class="note" id="aMsg" role="status"></p>
+  <div id="pwBox">
+   <div class="tag">Password</div>
+   <label class="fld">Current password<input id="pwCur" type="password" autocomplete="current-password"></label>
+   <label class="fld">New password<input id="pwNew" type="password" autocomplete="new-password"></label>
+   <button class="btn sm pri" id="pwSave" type="button">Change password</button>
+   <div class="tag">Recovery code</div>
+   <p class="note">If you forget your password, press Forgot password? on the sign-in screen and use this code to set a new one. Write it down somewhere safe. Saving it needs your current password above.</p>
+   <label class="fld">Recovery code (6 or more characters)<input id="rcCode" maxlength="64" autocomplete="off"></label>
+   <button class="btn sm" id="rcSave" type="button">Save recovery code</button>
+   <p class="msg" id="pwMsg" role="status"></p>
+  </div>
   <div class="spacer"></div>
-  <button class="btn" id="aBack">Back</button>
+  <button class="btn" id="acBack" type="button">Back</button>
 </div></div>
 <div id="pause" class="scr"><div class="col">
   <h2 class="tt">Paused</h2><div class="cash" id="pInfo"></div>
@@ -194,6 +226,7 @@
 <script src="js/controls.js"></script>
 <script src="js/account.js"></script>
 <script src="js/admin.js"></script>
+<script src="js/extras.js"></script>
 <script src="js/perf.js"></script>
 <script src="js/duel.js"></script>
 <script src="js/rivalgun.js"></script>
