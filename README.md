@@ -1,4 +1,4 @@
-# Sarhad Siege
+# Jay Bohol
 
 A first-person shooter that runs in the browser, made by Jay Bohol.
 
