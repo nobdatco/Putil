@@ -1,8 +1,10 @@
-/* Sarhad Siege · world: the border maps and their collision boxes */
+/* Jay Bohol · world: the border maps and their collision boxes */
 /* ---------- maps ---------- */
 const MAPS=[
  {id:'wagah',name:'Wagah Border',side:'Eastern frontier',sky:0xf0a46e,fog:[0xf0a46e,40,120],ground:0x6d6862,sun:[0xffc48a,1.05],hemi:[0xffe0c0,0x403028,.75],bx:22,bz:40,
   tips:['Stand on the grandstand tiers for height, but you are exposed up there.','Riflemen peek out from the concrete barriers. Watch both edges.']},
+ {id:'stadium',name:'City Stadium',side:'Unfinished sports complex',sky:0xb9c4c9,fog:[0xb9c4c9,70,190],ground:0xa6a399,sun:[0xffffff,1.0],hemi:[0xe6ecf0,0x55504a,.8],bx:24,bz:58,
+  tips:['The infield is wide open. Sprint and slide to cross it fast instead of walking through the open.','Climb the scaffolding on either side for a rooftop view down both straights.']},
  {id:'khokhrapar',name:'Khokhrapar Desert',side:'Thar rail depot',sky:0xf3d9a6,fog:[0xf3d9a6,45,130],ground:0xd8b47a,sun:[0xfff0d0,1.15],hemi:[0xfff2dc,0x7a5a36,.7],bx:36,bz:36,
   tips:['The train cars are long walls of cover. Slide through the gaps between them.','Walk under the old water tower to break line of sight.']},
  {id:'torkham',name:'Torkham Pass',side:'Mountain pass',sky:0xa9b9c6,fog:[0xa9b9c6,35,110],ground:0x8c775a,sun:[0xf2f4ff,1.0],hemi:[0xdce6f0,0x4a3c2c,.8],bx:16,bz:42,
@@ -78,6 +80,32 @@ const BUILD={
   truck(-22,10,1,0xc8c2b4);truck(20,14,0,0x9a4a2e);truck(-24,-14,1,0x2f6b8a);
   for(const[x,z]of[[-14,22],[12,26],[-26,26],[16,-4],[-16,-4],[26,2]])solidBox(x,0,z,2.4,1.4,1.2,0x8f7f62);
   solidBox(14,0,22,6,2.6,2.4,0x6e7a5e);solidBox(-12,0,-8,.9,3,.9,0xbfb6a6);
+ }
+,
+ stadium(){
+  const B=MAP;
+  // infield: a big open plain of grass/sand, kept clear so you can slide the whole way across it
+  deco(BOXG,0x8a9a5c,0,.02,0,18,.04,B.bz*1.7,false);
+  deco(BOXG,0xb7c47e,0,.03,0,13,.02,B.bz*1.45,false);
+  for(let z=-B.bz*.82;z<B.bz*.82;z+=5)deco(BOXG,0x7c8c52,0,.04,z,17,.05,.5,false); // mown-stripe texture
+  // the running track: two painted lanes ringing the infield on both long sides
+  for(const s of[-1,1]){
+   deco(BOXG,0x9c3a2c,s*11,.025,0,4.5,.03,B.bz*1.85,false);
+   deco(BOXG,0xe4ded0,s*13,.03,0,.25,.04,B.bz*1.85,false);
+   deco(BOXG,0xe4ded0,s*9,.03,0,.2,.04,B.bz*1.85,false);
+  }
+  // scaffold terraces climbing from track-side up to a walkable rooftop, both long sides
+  const N=7,H=1.0;
+  for(const s of[-1,1]){
+   for(let i=0;i<N;i++)solidBox(s*(15+i*1.1),0,0,1.4,(i+1)*H,B.bz*2-10,i%2?0xcfcab8:0xb7b2a2);
+   deco(BOXG,0xcfcab8,s*(15+N*1.1),N*H+.6,0,.3,1,B.bz*2-10,false);          // rooftop parapet
+   for(let z=-B.bz+12;z<B.bz-12;z+=9)deco(CYL,0x9aa0a6,s*(15+(N-1)*1.1-.6),N*H+1.3,z,.07,2,.07); // scaffold poles
+  }
+  // a crane and stacked material at one end, echoing a half-built stadium
+  deco(CYL,0xd9b13b,-18,9.5,-B.bz+13,.2,17,.2);deco(BOXG,0xd9b13b,-18+3.4,18,-B.bz+13,.3,.3,7,false);
+  deco(BOXG,0x2b2f33,-18,1,-B.bz+13,1.4,2,1.4,false);
+  for(const[x,z,sz]of[[13.5,-B.bz+19,1.7],[-13.5,B.bz-17,1.9],[14,B.bz-27,1.4],[-14,-B.bz+25,1.5]])solidBox(x,0,z,sz,sz,sz,0x9c7a4e);
+  solidBox(0,0,-B.bz+9,3,1.1,.7,0xbfbab0);solidBox(0,0,B.bz-9,3,1.1,.7,0xbfbab0); // start/finish markers at both ends
  }
 };
 function buildMap(m){
