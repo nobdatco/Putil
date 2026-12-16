@@ -4,7 +4,7 @@
    graphics levels texture them and the speed code joins them into a few draws. */
 'use strict';
 (function(){
-const SIZE={wagah:[34,56],khokhrapar:[50,50],torkham:[22,62],taftan:[48,48],llcc:[42,58]};
+const SIZE={wagah:[34,56],khokhrapar:[50,50],torkham:[22,62],taftan:[48,48]};
 for(const m of MAPS){const s=SIZE[m.id];if(!s)continue;const k=Math.sqrt((s[0]*s[1])/(m.bx*m.bz));
  m.area0=m.bx*m.bz;m.old=[m.bx,m.bz];m.bx=s[0];m.bz=s[1];m.fog=[m.fog[0],m.fog[1]*Math.min(k,1.3),m.fog[2]*Math.min(k,1.35)]}
 
