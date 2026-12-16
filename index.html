@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Jay Bohol</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
-<meta name="claude:search" content="Jay Bohol is a fast first-person shooter that runs in the browser, made by Jay Bohol. Players sign in, pick from thirteen low-poly weapons including a crossbow, flare gun and throwing daggers, then slide, slide-jump and fast-fall across border-themed arenas while fighting three waves of brawlers, shooters, drones, spray spammers, a Juggernaut mini-boss and a flying Titan boss. It has an animated SS intro, a main menu whose scene changes every few seconds, an armory shop, settings and an online leaderboard.">
+<meta name="claude:search" content="Jay Bohol is a fast first-person shooter that runs in the browser, made by Jay Bohol. Players sign in, pick from thirteen low-poly weapons including a crossbow, flare gun and throwing daggers, then slide, slide-jump and fast-fall across border-themed arenas and an unfinished athletics oval while fighting three waves of brawlers, shooters, drones, spray spammers, a Juggernaut mini-boss and a flying Titan boss. It has an animated SS intro, a main menu whose scene changes every few seconds, an armory shop, settings and an online leaderboard.">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/ui2.css">
 <link rel="stylesheet" href="css/duel.css">
+<link rel="stylesheet" href="css/team.css">
 <link rel="stylesheet" href="css/landscape.css">
 <link rel="stylesheet" href="css/extras.css">
 </head><body>
@@ -106,14 +107,16 @@
 </div></div>
 <div id="duel" class="scr"><div class="col wide">
   <h2 class="tt">Duels</h2>
-  <p class="note">Choose a duel format and rule set. Empty team slots are filled by computer bots.</p>
-  <div class="dformat">
-   <label class="row">Format <select id="dFormat"><option value="1">1v1</option><option value="2">2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5">5v5</option></select></label>
-   <label class="row">Rules <select id="dRule"><option value="elimination">Team elimination</option><option value="tdm">Team deathmatch</option></select></label>
-  </div>
-  <p class="note" id="dFormatNote">1v1 · real opponent · first to 5 rounds</p>
+  <p class="note">Pick your weapons, then play 1v1 to 5v5 against computer bots, or duel one real player online.</p>
   <input type="hidden" id="dMap" value="any">
   <div class="dload"><div class="tag">Your loadout</div><label class="row">Primary <select id="dPri"></select></label><label class="row">Secondary <select id="dSec"></select></label></div>
+  <div class="tag">Team match vs bots</div>
+  <div class="seg" id="tSize" role="group" aria-label="Team size"><button type="button" data-n="1">1v1</button><button type="button" data-n="2">2v2</button><button type="button" data-n="3">3v3</button><button type="button" data-n="4">4v4</button><button type="button" data-n="5">5v5</button></div>
+  <div class="seg" id="tMode" role="group" aria-label="Game mode"><button type="button" data-m="elim">Elimination</button><button type="button" data-m="tdm">Team Deathmatch</button></div>
+  <label class="row">Map <select id="tMap"></select></label>
+  <p class="note" id="tNote"></p>
+  <button class="btn pri" id="tGo" type="button">Start team match</button>
+  <div class="tag">1v1 against a real player (online)</div>
   <button class="btn pri" id="dFind">Find opponent</button>
   <div class="tag" id="dOnTag">Online now</div>
   <div class="wlist" id="dOnline"></div>
@@ -199,6 +202,7 @@
   <div id="boss"></div><div id="dbar"></div>
   <div class="pl" id="hHp"><span id="hHpN">150</span><div class="bar"><i id="hHpB" style="width:100%"></i></div><small id="hSpr"></small></div>
   <div class="pl" id="hAm"><div id="hWep"></div><span id="hAmmo">0</span> <span id="hRes"></span><div id="hRl"></div><div id="hStrike" style="display:none"></div></div>
+  <div id="tbar"></div>
   <div id="slideFx"></div>
   <div id="xh"><i></i><i></i><i></i><i></i></div><div id="hm"></div><div id="dmg"></div><div id="dir"></div><div id="msg"></div><div id="feed"></div>
 </div>
@@ -226,6 +230,7 @@
 <script src="js/enemymodels.js"></script>
 <script src="js/jaybot.js"></script>
 <script src="js/bigmaps.js"></script>
+<script src="js/llcc.js"></script>
 <script src="js/props.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/controls.js"></script>
@@ -236,5 +241,6 @@
 <script src="js/duel.js"></script>
 <script src="js/rivalgun.js"></script>
 <script src="js/uifx.js"></script>
+<script src="js/teamduel.js"></script>
 <script src="js/main.js"></script>
 </body></html>
