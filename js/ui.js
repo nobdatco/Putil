@@ -1,6 +1,6 @@
 /* Jay Bohol · UI: screens, HUD, menus, armory, settings, login, leaderboard, touch controls */
 const MODE={cur:'intro',setBack:'menu'};
-const SCREENS=['intro','load','login','menu','arm','lb','set','pause','over','hud','admin','ctl','acct','duel','dvote'];
+const SCREENS=['intro','load','login','menu','arm','lb','set','pause','over','hud','admin','ctl','acct'];
 /* on phones, go fullscreen when a match starts so the browser bars do not eat the screen */
 function goFull(){try{if(document.fullscreenElement||document.webkitFullscreenElement)return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f)return;const r=f.call(d,{navigationUI:'hide'});if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}} ).catch(()=>{})}catch(_){}}
 function show(id){for(const s of SCREENS)$(s).classList.toggle('on',s===id);$('tc').classList.toggle('on',id==='hud'&&!!SETTINGS.touch);if(id==='hud'&&SETTINGS.touch&&!document.body.classList.contains('hudedit'))goFull()}
@@ -12,7 +12,7 @@ function hudAmmo(){const w=cw(),a=P.ammo[w.id];if(!a)return;$('hWep').textConten
 function hudTop(){if(!MATCH.map)return;$('hMap').textContent=MATCH.map.name;$('hWave').textContent=MATCH.state==='done'?'Border secured':'Wave '+Math.max(1,MATCH.wave)+' of '+WAVES+' · '+(ENEMIES.length+MATCH.queue.length)+' hostiles';$('hScore').textContent=MATCH.score;$('hCashN').textContent='+$'+MATCH.cash}
 let bossSig='';
 function hudBoss(){const bs=ENEMIES.filter(e=>e.boss);const sig=bs.map(e=>e.type+Math.ceil(e.hp)+'/'+Math.ceil(e.shield||0)).join();if(sig===bossSig)return;bossSig=sig;
- $('boss').innerHTML=bs.map(e=>'<div class="bb"><span>'+esc(e.T.name)+'</span>'+(e.shMax?'<div class="bar sh"><i style="width:'+Math.max(0,e.shield/e.shMax*100)+'%"></i></div>':'')+'<div class="bar"><i style="width:'+Math.max(0,e.hp/e.max*100)+'%"></i></div><b class="bhp">'+(e.shMax?'Shield '+Math.ceil(e.shield)+' · ':'')+Math.max(0,Math.ceil(e.hp))+' / '+e.max+' HP</b></div>').join('')}
+ $('boss').innerHTML=bs.map(e=>'<div class="bb"><div class="bh"><span>'+esc(e.T.name)+'</span><b class="bhp">'+(e.shMax?'Shield '+Math.ceil(e.shield)+' · ':'')+Math.max(0,Math.ceil(e.hp))+' / '+e.max+'</b></div>'+(e.shMax?'<div class="bar sh"><i style="width:'+Math.max(0,e.shield/e.shMax*100)+'%"></i></div>':'')+'<div class="bar"><i style="width:'+Math.max(0,e.hp/e.max*100)+'%"></i></div></div>').join('')}
 
 /* ---------- flow ---------- */
 function loading(title,sub,tips,dur,mid,done){
