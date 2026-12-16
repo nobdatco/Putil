@@ -106,7 +106,12 @@
 </div></div>
 <div id="duel" class="scr"><div class="col wide">
   <h2 class="tt">Duels</h2>
-  <p class="note">One real player, first to 5 rounds. You both vote for the map when the match is found.</p>
+  <p class="note">Choose a duel format and rule set. Empty team slots are filled by computer bots.</p>
+  <div class="dformat">
+   <label class="row">Format <select id="dFormat"><option value="1">1v1</option><option value="2">2v2</option><option value="3">3v3</option><option value="4">4v4</option><option value="5">5v5</option></select></label>
+   <label class="row">Rules <select id="dRule"><option value="elimination">Team elimination</option><option value="tdm">Team deathmatch</option></select></label>
+  </div>
+  <p class="note" id="dFormatNote">1v1 · real opponent · first to 5 rounds</p>
   <input type="hidden" id="dMap" value="any">
   <div class="dload"><div class="tag">Your loadout</div><label class="row">Primary <select id="dPri"></select></label><label class="row">Secondary <select id="dSec"></select></label></div>
   <button class="btn pri" id="dFind">Find opponent</button>
