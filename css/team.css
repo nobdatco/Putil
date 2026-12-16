@@ -1,0 +1,36 @@
+/* Jay Bohol · team duels: size and mode pickers, the in-match team bar and the end-of-match scoreboard */
+
+/* size and mode pickers on the Duels screen */
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}
+.seg button{flex:1 1 0;min-width:58px;font:inherit;font-size:15px;font-weight:700;padding:9px 10px;color:#cfd8df;background:var(--plate);border:1px solid #2c3640;border-radius:6px;cursor:pointer;transition:background .12s,border-color .12s,color .12s}
+.seg button:hover{border-color:rgba(255,255,255,.35)}
+.seg button.on{color:#111;background:var(--go);border-color:var(--go)}
+#tMode button{flex:1 1 140px}
+
+/* team bar at the top of the screen (under the map name) */
+#tbar{display:none;position:absolute;left:50%;top:66px;transform:translateX(-50%);align-items:flex-start;gap:10px;font-family:Inter,sans-serif;pointer-events:none;z-index:2}
+body.inteam #tbar,body.hudedit #tbar{display:flex}
+body.inteam #boss{display:none!important}
+.tside{display:grid;justify-items:center;gap:1px;min-width:64px;padding:5px 12px 4px;border-radius:8px;background:rgba(8,12,16,.72);border:1px solid rgba(255,255,255,.1)}
+.tside b{font:700 32px/1 Teko,sans-serif;color:#fff}
+.tside small{font-size:11px;color:#a9b6c2;white-space:nowrap}
+.tside.me b{color:#9fd0ff}.tside.op b{color:#ffc29a}
+.tside.me{border-bottom:3px solid var(--me,#3aa0ff)}.tside.op{border-bottom:3px solid var(--op,#ff8a3a)}
+.tmid{display:grid;justify-items:center;padding:4px 14px 5px;border-radius:8px;background:rgba(8,12,16,.8);border:1px solid rgba(255,255,255,.12)}
+.tmid .tm{font:700 28px/1 Teko,sans-serif;color:#fff;letter-spacing:.04em}
+.tmid .tm.low{color:#ff5a45}
+.tmid .rd{font-size:11px;color:#a9b6c2;white-space:nowrap}
+@media (orientation:landscape) and (max-height:540px){#tbar{top:40px;transform:translateX(-50%) scale(.82);transform-origin:top center}}
+@media (max-width:600px){.tside{min-width:52px;padding:4px 8px 3px}.tside b{font-size:26px}}
+
+/* end-of-match scoreboard */
+.tsb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;text-align:left}
+.tcol{padding:8px 10px;border-radius:8px;background:rgba(8,12,16,.7);border:1px solid rgba(255,255,255,.1)}
+.tcol h4{margin:0 0 4px;font:600 20px/1 Teko,sans-serif;letter-spacing:.05em}
+.tcol.me h4{color:#9fd0ff}.tcol.op h4{color:#ffc29a}
+.tcol table{width:100%;border-collapse:collapse;font-size:13px}
+.tcol th{font-weight:600;color:#9aa7b2;text-align:left;padding:2px 4px}
+.tcol td{padding:3px 4px;border-top:1px solid rgba(255,255,255,.06);color:#fff}
+.tcol th:not(:first-child),.tcol td:not(:first-child){text-align:right;width:30px}
+.tcol tr.me td{color:var(--go);font-weight:700}
+@media (max-width:520px){.tsb{grid-template-columns:1fr}}
