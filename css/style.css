@@ -1,4 +1,4 @@
-/* Sarhad Siege styles
+/* Jay Bohol styles
    VOICE: tense, metallic, military-arcade
    IDEA: a frontier checkpoint at dusk; menus are stencilled steel plates
    PICTURE: the live 3D border arena fills the screen behind every menu
@@ -137,7 +137,7 @@ select{font:15px Inter,sans-serif;background:#141b21;color:#fff;border:1px solid
 #mapName{position:absolute;right:max(4vw,16px);bottom:max(4vh,16px);font-size:clamp(28px,4vw,46px);color:#fff;text-shadow:0 3px 14px #000;text-align:right}
 #mapName small{display:block;font:600 13px Inter,sans-serif;color:var(--sand);letter-spacing:.1em}
 #fade{position:fixed;inset:0;background:#07090b;opacity:0;pointer-events:none;z-index:25;transition:opacity .45s}
-#boss{position:absolute;left:50%;top:78px;transform:translateX(-50%);width:min(520px,80vw);display:grid;gap:6px}
+#boss{position:absolute;left:50%;top:78px;transform:translateX(-50%);width:min(250px,42vw);display:grid;gap:4px;pointer-events:none}
 .bb{background:rgba(10,14,18,.7);padding:4px 10px 6px;border-radius:2px}
 .bb span{font-size:20px;letter-spacing:.06em;color:#ffcf9e}
 .bb .bar{height:9px}.bb .bar i{background:linear-gradient(90deg,#b0201a,#ff5a3a)}
@@ -237,3 +237,12 @@ a.btn{display:block;text-decoration:none;color:#fff}a.btn[hidden]{display:none!i
 #inv{position:fixed;right:14px;top:14px;z-index:60;width:min(340px,80vw);background:rgba(10,14,18,.95);border:1px solid var(--go);border-radius:8px;padding:12px 14px;display:grid;gap:10px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 #inv[hidden]{display:none}#invT{font-size:15px;color:#fff}
 td.pl-on{white-space:nowrap}
+
+/* ---- compact boss panel (smaller so enemies stay visible; movable in Settings > Controls > HUD layout) ---- */
+#boss .bb{padding:3px 8px 4px;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+#boss .bb .bh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}
+#boss .bb span{font-size:14px;letter-spacing:.05em;line-height:1.1}
+#boss .bb .bhp{display:inline;margin:0;font-size:11px;text-align:right;white-space:nowrap}
+#boss .bb .bar{height:6px}#boss .bb .bar.sh{height:4px;margin-bottom:2px}
+#boss .bb .bar i{box-shadow:none}
+body.hudedit #dbar,body.hudedit #tbar{display:flex}
