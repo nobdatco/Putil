@@ -7,35 +7,39 @@
    it takes and says when it dies; the server only counts a result both sides agree on. */
 'use strict';
 const DUEL_TO=5,DUEL_ROUND_PAUSE=3,DUEL_COUNT=3,DUEL_ROUND_TIME=90,DUEL_VOTE_TIME=12;
+const DUEL_FORMATS={1:'1v1',2:'2v2',3:'3v3',4:'4v4',5:'5v5'};
+const DUEL_RULES={elimination:'Team elimination',tdm:'Team deathmatch'};
 const MY_DEV=()=>(SETTINGS.touch||COARSE)?'mobile':'pc';
 ETYPE.rival={name:'Rival',hp:150,score:0,cash:0,body:0x2e4a66,trim:0x1b2c3d,visor:0x50e0ff,scale:1,speed:0,radius:.45};
-SCREENS.push('duel');
+// duel and map-vote screens are registered in ui.js before any screen can be shown.
 
-const DUEL={
+ const DUEL={
  active:false,state:'idle',role:null,id:null,map:null,opp:null,me:{},net:null,round:0,my:0,their:0,
- rival:null,rs:null,lastRx:0,acc:null,bucket:170,bucketT:0,timers:[],lobby:null,room:null,mode:'quick',code:'',
+ rival:null,rs:null,lastRx:0,acc:null,bucket:170,bucketT:0,timers:[],lobby:null,room:null,mode:'quick',code:'',teamSize:1,rule:'elimination',
  sendIv:null,reported:false,lockAt:null,
  /* ---------- lobby screen ---------- */
  pref(){try{return JSON.parse(localStorage.getItem('ss_duel')||'{}')}catch(e){return{}}},
- savePref(){try{localStorage.setItem('ss_duel',JSON.stringify({map:$('dMap').value,pri:$('dPri').value,sec:$('dSec').value}))}catch(e){}},
+ savePref(){try{localStorage.setItem('ss_duel',JSON.stringify({map:$('dMap').value,pri:$('dPri').value,sec:$('dSec').value,teamSize:+$('dFormat').value||1,rule:$('dRule').value||'elimination'}))}catch(e){}},
+ formatLabel(){return DUEL_FORMATS[this.teamSize]||'1v1'},
+ updateFormatUI(){const n=this.teamSize,rule=DUEL_RULES[this.rule]||DUEL_RULES.elimination;$('dFormatNote').textContent=this.formatLabel()+' · '+(n>1?'bots fill empty team slots · ':'real opponent · ')+rule;const text=n>1?'Looking for a '+this.formatLabel()+' opponent. Empty slots will be filled with computer bots.':'Looking for an opponent…';if(!$('dFind').disabled)this.status(text)},
  open(){
-  const s=AUTH.save,p=this.pref(),own=slot=>WEAPONS.filter(w=>w.slot===slot&&s.owned.includes(w.id));
+  const s=AUTH.save,p=this.pref();this.teamSize=DUEL_FORMATS[p.teamSize]?+p.teamSize:1;this.rule=DUEL_RULES[p.rule]?p.rule:'elimination';$('dFormat').value=String(this.teamSize);$('dRule').value=this.rule;this.updateFormatUI();const own=slot=>WEAPONS.filter(w=>w.slot===slot&&s.owned.includes(w.id));
   $('dMap').innerHTML='<option value="any">Any map</option>'+MAPS.map(m=>'<option value="'+m.id+'">'+esc(m.name)+'</option>').join('');
   $('dMap').value='any';
   for(const[sel,slot,def]of[['dPri','pri',s.pri],['dSec','sec',s.sec]]){const list=own(slot);$(sel).innerHTML=list.map(w=>'<option value="'+w.id+'">'+esc(w.name)+'</option>').join('');
    const want=p[slot];$(sel).value=list.some(w=>w.id===want)?want:list.some(w=>w.id===def)?def:list[0].id}
   const ok=AUTH.kind==='online';['dFind','dHost','dJoin','dCode'].forEach(i=>$(i).disabled=!ok);
   this.status(ok?'':AUTH.online?'Duels need an online account. Sign out, then sign in with a username and password.':'Duels need the game server, and it could not be reached. Check your internet and reopen the game.');
-  $('dCancel').hidden=true;$('dRoom').textContent='';MODE.cur='duel';show('duel');
+  $('dCancel').hidden=true;$('dRoom').textContent='';MODE.cur='duel';show('duel');this.updateFormatUI();
  },
  status(t){$('dMsg').textContent=t||''},
  searching(on){['dFind','dHost','dJoin','dCode','dMap','dPri','dSec','dBack'].forEach(i=>$(i).disabled=on);$('dCancel').hidden=!on;if(!on&&AUTH.kind!=='online')['dFind','dHost','dJoin','dCode'].forEach(i=>$(i).disabled=true)},
  myInfo(){const s=AUTH.save,pri=$('dPri').value,sec=$('dSec').value;
-  return{uid:AUTH.uid,name:AUTH.name,dev:MY_DEV(),face:myFace(),map:$('dMap').value,pri:s.owned.includes(pri)?pri:'ar',sec:s.owned.includes(sec)?sec:'pistol',t:Date.now()}},
+  return{uid:AUTH.uid,name:AUTH.name,dev:MY_DEV(),face:myFace(),map:$('dMap').value,pri:s.owned.includes(pri)?pri:'ar',sec:s.owned.includes(sec)?sec:'pistol',teamSize:this.teamSize,rule:this.rule,t:Date.now()}},
 
  /* quick match: everyone searching sits in one presence list; each browser pairs the list the same way */
  findMatch(){
-  if(AUTH.kind!=='online')return;this.savePref();this.cleanup();this.mode='quick';this.me=this.myInfo();this.searching(true);this.status('Looking for an opponent…');
+  if(AUTH.kind!=='online')return;this.teamSize=+$('dFormat').value||1;this.rule=$('dRule').value||'elimination';this.savePref();this.cleanup();this.mode='quick';this.me=this.myInfo();this.searching(true);this.status('Looking for an opponent…');
   const ch=AUTH.sb.channel('ss-duel-lobby',{config:{presence:{key:AUTH.uid}}});this.lobby=ch;
   ch.on('presence',{event:'sync'},()=>this.pairUp());
   ch.subscribe(st=>{if(st==='SUBSCRIBED')ch.track(this.me);else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){this.status('Could not reach the duel server. Try again.');this.cancel(true)}});
@@ -45,7 +49,7 @@ const DUEL={
   for(const k in st){const m=st[k]&&st[k][0];if(m&&m.uid===k)list.push(m)}
   list.sort((a,b)=>a.t-b.t||(a.uid<b.uid?-1:1));
   const others=list.length-1;this.status(others>0?'Looking for an opponent… '+others+' other player'+(others>1?'s':'')+' searching':'Looking for an opponent… nobody else is searching yet');
-  const fits=(a,b)=>a.map==='any'||b.map==='any'||a.map===b.map,used=new Set();
+  const fits=(a,b)=>(a.map==='any'||b.map==='any'||a.map===b.map)&&(a.teamSize||1)===(b.teamSize||1)&&(a.rule||'elimination')===(b.rule||'elimination'),used=new Set();
   for(let i=0;i<list.length;i++){if(used.has(i))continue;for(let j=i+1;j<list.length;j++){if(used.has(j)||!fits(list[i],list[j]))continue;used.add(i);used.add(j);
    const a=list[i],b=list[j];if(a.uid===AUTH.uid||b.uid===AUTH.uid){const o=a.uid===AUTH.uid?b:a;this.paired(o,Math.min(a.t,b.t));return}break}}
  },
@@ -57,11 +61,11 @@ const DUEL={
  leaveLobby(){if(this.lobby){const c=this.lobby;this.lobby=null;try{c.untrack()}catch(e){}AUTH.sb.removeChannel(c)}},
 
  /* private room: one player makes a code, the other types it */
- host(){if(AUTH.kind!=='online')return;this.savePref();this.cleanup();this.mode='code';this.me=this.myInfo();
+ host(){if(AUTH.kind!=='online')return;this.teamSize=+$('dFormat').value||1;this.rule=$('dRule').value||'elimination';this.savePref();this.cleanup();this.mode='code';this.me=this.myInfo();
   const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';this.code=Array.from(crypto.getRandomValues(new Uint8Array(5)),b=>A[b%A.length]).join('');
   if(this.me.map==='any')this.me.map=pick(MAPS).id;this.me.host=1;
   this.searching(true);$('dRoom').textContent=this.code;this.status('Room made. Tell your friend this code: '+this.code+'. Waiting for them to join…');this.codeRoom()},
- join(){if(AUTH.kind!=='online')return;const c=$('dCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(c)){this.status('Type the 5-letter room code your friend sees.');return}
+ join(){if(AUTH.kind!=='online')return;this.teamSize=+$('dFormat').value||1;this.rule=$('dRule').value||'elimination';const c=$('dCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(c)){this.status('Type the 5-letter room code your friend sees.');return}
   this.savePref();this.cleanup();this.mode='code';this.code=c;this.me=this.myInfo();this.searching(true);this.status('Joining room '+c+'…');this.codeRoom();
   this.later(()=>{if(!this.opp)this.status('Nobody is in room '+c+' yet. Check the code, or wait for your friend to make the room.')},6000)},
  codeRoom(){this.openRoom('ss-duel-c-'+this.code)},
@@ -177,8 +181,8 @@ const DUEL={
   AUTH.sb.rpc('duel_open',{p_duel:this.id,p_opp:o.uid}).then(r=>{if(r&&r.error)console.warn('duel_open',r.error.message)},()=>{});
   clearInterval(this.sendIv);this.sendIv=setInterval(()=>this.netTick(),this.net.kind==='p2p'?50:125);
   document.body.classList.add('induel');
-  loading(m.name,'Duel vs '+o.name+' · first to '+DUEL_TO,['Duel: first to '+DUEL_TO+' kills wins.','Your opponent uses '+W(o.pri).name+' and '+W(o.sec).name+'.','Headshots count here too.'],1400,()=>{clearActors();buildMap(m);applyQuality()},()=>{
-   MATCH.mode='duel';MATCH.map=m;MATCH.state='duel';MATCH.score=0;MATCH.cash=0;MATCH.kills=0;MATCH.dmg=0;
+  loading(m.name,this.formatLabel()+' vs '+o.name+' · '+(this.rule==='tdm'?'team deathmatch':'first to '+DUEL_TO),[this.formatLabel()+': '+(this.rule==='tdm'?'team deathmatch.':'team elimination, first to '+DUEL_TO+' rounds.'),'Your opponent uses '+W(o.pri).name+' and '+W(o.sec).name+'.','Headshots count here too.'],1400,()=>{clearActors();buildMap(m);applyQuality()},()=>{
+   MATCH.mode='duel';MATCH.map=m;MATCH.state='duel';MATCH.duelFormat=this.teamSize;MATCH.duelRule=this.rule;MATCH.score=0;MATCH.cash=0;MATCH.kills=0;MATCH.dmg=0;
    STRIKE.cd=0;if(STRIKE.active){scene.remove(STRIKE.active.g);STRIKE.active=null}bossSig='';$('boss').innerHTML='';
    this.makeRival();MODE.cur='play';show('hud');if(!SETTINGS.touch)tryLock();this.startRound();
   });
@@ -286,8 +290,8 @@ const DUEL={
   else if(k==='dagger'){const b=new THREE.Mesh(BOXG,gmat(0xd5dbe0,'metal'));b.scale.set(.03,.012,.32);g.add(b);g.add(glowSprite(0xcfe8ff,.25))}
   else{g.add(mesh(SPH,mat(0xffd0a0,1),.07,.07,.07,false));g.add(glowSprite(0xff4a1a,1.4))}
   g.position.set(m.o[0],m.o[1],m.o[2]);scene.add(g);RPROJ.push({g,v:new V3(m.v[0],m.v[1],m.v[2]),grav:m.g||14,t:4,k})},
- hud(){if(!this.active||!this.opp)return;this.bar();$('hMap').textContent=MATCH.map?MATCH.map.name+' · Duel':'Duel';
-  if(this.state!=='count')$('hWave').textContent='First to '+DUEL_TO+' · Round '+this.round;
+ hud(){if(!this.active||!this.opp)return;this.bar();$('hMap').textContent=MATCH.map?MATCH.map.name+' · '+this.formatLabel():'Duel';
+  if(this.state!=='count')$('hWave').textContent=this.rule==='tdm'?'Team deathmatch · Round '+this.round:'First to '+DUEL_TO+' · Round '+this.round;
   $('hScore').textContent=this.my+' - '+this.their;$('hCashN').textContent='vs '+this.opp.name;
   const r=this.rival,hp=r?Math.max(0,Math.ceil(r.hp)):150;
   $('boss').innerHTML='<div class="bb duelbar"><span>'+esc(this.opp.name)+'</span><div class="bar"><i style="width:'+(hp/150*100)+'%"></i></div><b class="bhp">'+hp+' / 150 HP</b></div>'},
@@ -328,7 +332,7 @@ AI.rival=(e,dt)=>DUEL.updRival(e,dt);
 {const _ds=droneStrike;droneStrike=function(){if(MATCH.mode==='duel'){feed('Drone Strike is off in duels');return}_ds()}}
 {const _us=updateStrike;updateStrike=function(dt){_us(dt);if(MATCH.mode==='duel'){$('hStrike').style.display='none';$('tStrike').style.display='none'}}}
 {const _ha=hudAmmo;hudAmmo=function(){_ha();if(MATCH.mode==='duel'&&/buy|B /i.test($('hRl').textContent))$('hRl').textContent='Out of spare ammo until next round'}}
-{const _rp=renderPauseInfo;renderPauseInfo=function(){if(MATCH.mode!=='duel'){$('pAmmo').hidden=false;return _rp()}$('pInfo').textContent='Duel vs '+DUEL.opp.name+' · '+DUEL.my+' - '+DUEL.their+' · the match keeps going while paused';$('pAmmo').hidden=true}}
+{const _rp=renderPauseInfo;renderPauseInfo=function(){if(MATCH.mode!=='duel'){$('pAmmo').hidden=false;return _rp()}$('pInfo').textContent=DUEL.formatLabel()+' vs '+DUEL.opp.name+' · '+(DUEL.rule==='tdm'?'Team deathmatch':'Elimination')+' · '+DUEL.my+' - '+DUEL.their+' · the match keeps going while paused';$('pAmmo').hidden=true}}
 {const _q=MATCH.quit.bind(MATCH);MATCH.quit=function(){if(this.mode==='duel'||DUEL.active){DUEL.quit();return}_q()}}
 /* keep me in place during the countdown and while I am down */
 {const _upd=updatePlayer;updatePlayer=function(dt){_upd(dt);const L=DUEL.lockAt;if(DUEL.active&&L){P.pos.x=L[0];P.pos.z=L[1];P.vel.set(0,0,0);rig.position.x=L[0];rig.position.z=L[1]}}}
@@ -342,6 +346,8 @@ addEventListener('pagehide',()=>DUEL.beacon());
 
 /* lobby buttons */
 $('bDuel').onclick=()=>{initAudio();SFX.click();DUEL.open()};
+$('dFormat').onchange=()=>{DUEL.teamSize=+$('dFormat').value||1;DUEL.savePref();DUEL.updateFormatUI()};
+$('dRule').onchange=()=>{DUEL.rule=$('dRule').value||'elimination';DUEL.savePref();DUEL.updateFormatUI()};
 $('dFind').onclick=()=>{initAudio();DUEL.findMatch()};
 $('dHost').onclick=()=>{initAudio();DUEL.host()};
 $('dJoin').onclick=()=>{initAudio();DUEL.join()};
@@ -430,7 +436,6 @@ function markOnline(){const on=new Set(ONLINE.list.map(p=>p.uid));
 
 $('vMaps').addEventListener('click',e=>{const b=e.target.closest('.vmap');if(b)DUEL.vote(b.dataset.m)});
 $('vLeave').onclick=()=>{if(DUEL.voting)DUEL.voteAbort('You left the map vote.')};
-SCREENS.push('dvote');
 
 /* ---------- auto-shoot (touch screens): fires when the crosshair is on an enemy ---------- */
 if(SETTINGS.autoShoot===undefined)SETTINGS.autoShoot=!!COARSE;
