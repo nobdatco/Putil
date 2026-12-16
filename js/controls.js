@@ -15,8 +15,8 @@ $('ctlBack').onclick=()=>{CTL.wait=null;renderSettings();show('set')};
 $('sCtl').onclick=()=>CTL.open();
 
 /* ---------- HUD layout ---------- */
-const LAYOUT_IDS=['hHp','hAm','hCash','hTop','tFire','tJump','tSlide','tAim','tRel','tSwap','tStrike','tPause'];
-const LAYOUT_NAMES={hHp:'Health',hAm:'Ammo',hCash:'Score',hTop:'Wave banner',tFire:'FIRE',tJump:'JUMP',tSlide:'SLIDE',tAim:'AIM',tRel:'R',tSwap:'SWAP',tStrike:'DRONE',tPause:'II'};
+const LAYOUT_IDS=['hHp','hAm','hCash','hTop','boss','dbar','tbar','tFire','tJump','tSlide','tAim','tRel','tSwap','tStrike','tPause'];
+const LAYOUT_NAMES={hHp:'Health',hAm:'Ammo',hCash:'Score',hTop:'Wave banner',boss:'Boss health',dbar:'Duel scoreboard',tbar:'Team scoreboard',tFire:'FIRE',tJump:'JUMP',tSlide:'SLIDE',tAim:'AIM',tRel:'R',tSwap:'SWAP',tStrike:'DRONE',tPause:'II'};
 const okLay=v=>v&&isFinite(v.x)&&isFinite(v.y)&&isFinite(v.s)&&v.x>=0&&v.x<=1&&v.y>=0&&v.y<=1&&v.s>=.3&&v.s<=2.5;
 function applyLayout(L){L=L||SETTINGS.layout||{};
  for(const id of LAYOUT_IDS){const el=$(id),v=L[id];if(!el)continue;
@@ -28,6 +28,10 @@ const HED={work:null,sel:null,drag:null,def:{},
   for(const s of SCREENS)if(s!=='hud')$(s).classList.remove('on');$('hud').classList.add('on');
   if(!$('hHpN').textContent)$('hHpN').textContent='150';if(!$('hAmmo').textContent||$('hAmmo').textContent==='0'){$('hAmmo').textContent='24';$('hRes').textContent='/ 96';$('hWep').textContent='Assault Rifle'}
   if(!$('hScore').textContent)$('hScore').textContent='0';if(!$('hMap').textContent){$('hMap').textContent='Map name';$('hWave').textContent='Wave 1 of 4 · 8 hostiles'}
+  this.samples=[];
+  if(!$('boss').innerHTML){this.samples.push('boss');$('boss').innerHTML='<div class="bb"><div class="bh"><span>Juggernaut</span><b class="bhp">Shield 100 · 300 / 300</b></div><div class="bar sh"><i style="width:100%"></i></div><div class="bar"><i style="width:100%"></i></div></div>'}
+  if(!$('dbar').innerHTML){this.samples.push('dbar');$('dbar').innerHTML='<div class="dmid"><div class="tm">1:30</div><div class="rd">Duel scoreboard</div></div>'}
+  if(!$('tbar').innerHTML){this.samples.push('tbar');$('tbar').innerHTML='<div class="tside me"><b>3</b><small>Your team</small></div><div class="tmid"><div class="tm">1:30</div><div class="rd">Team match</div></div><div class="tside op"><b>2</b><small>Enemy team</small></div>'}
   document.body.classList.add('hudedit');applyLayout({});
   /* measure where every part sits by default */
   this.def={};for(const id of LAYOUT_IDS){const el=$(id),r=el.getBoundingClientRect();this.def[id]={x:(r.left+r.width/2)/innerWidth,y:(r.top+r.height/2)/innerHeight,w:Math.max(r.width,36),h:Math.max(r.height,36),c:el.classList.contains('tb')}}
@@ -44,7 +48,7 @@ const HED={work:null,sel:null,drag:null,def:{},
  size(s){if(!this.sel)return;const v=this.work[this.sel]=Object.assign({},this.val(this.sel));v.s=clamp(Math.round(s*20)/20,.4,2.2);this.place(this.sel);this.syncSize()},
  syncSize(){const v=this.sel?this.val(this.sel):null;$('edSize').value=v?v.s:1;$('edSize').disabled=!this.sel;$('edMinus').disabled=!this.sel;$('edPlus').disabled=!this.sel;$('edName').textContent=this.sel?LAYOUT_NAMES[this.sel]+' · '+Math.round(v.s*100)+'%':'Tap a box'},
  close(save){if(save){const L={};for(const id of LAYOUT_IDS)if(okLay(this.work[id]))L[id]=this.work[id];SETTINGS.layout=L;saveSettings()}
-  $('hedStage').innerHTML='';applyLayout();document.body.classList.remove('hudedit');
+  $('hedStage').innerHTML='';for(const id of this.samples||[])$(id).innerHTML='';this.samples=[];bossSig='x';applyLayout();document.body.classList.remove('hudedit');
   $('hud').classList.remove('on');CTL.open();$('ctlMsg').textContent=save?'HUD layout saved.':''}
 };
 $('edSize').addEventListener('input',()=>HED.size(+$('edSize').value));
