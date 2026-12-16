@@ -1,6 +1,6 @@
 /* Jay Bohol · UI: screens, HUD, menus, armory, settings, login, leaderboard, touch controls */
 const MODE={cur:'intro',setBack:'menu'};
-const SCREENS=['intro','load','login','menu','arm','lb','set','pause','over','hud','admin','ctl','acct'];
+const SCREENS=['intro','load','login','menu','arm','lb','set','pause','over','hud','admin','ctl','acct','duel','dvote'];
 /* on phones, go fullscreen when a match starts so the browser bars do not eat the screen */
 function goFull(){try{if(document.fullscreenElement||document.webkitFullscreenElement)return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f)return;const r=f.call(d,{navigationUI:'hide'});if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}} ).catch(()=>{})}catch(_){}}
 function show(id){for(const s of SCREENS)$(s).classList.toggle('on',s===id);$('tc').classList.toggle('on',id==='hud'&&!!SETTINGS.touch);if(id==='hud'&&SETTINGS.touch&&!document.body.classList.contains('hudedit'))goFull()}
