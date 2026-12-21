@@ -1,4 +1,4 @@
-/* Sarhad Siege · core: helpers, settings, audio, renderer, shared materials and textures */
+/* Jay Bohol · core: helpers, settings, audio, renderer, shared materials and textures */
 'use strict';
 const $=id=>document.getElementById(id);
 const V3=THREE.Vector3,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];

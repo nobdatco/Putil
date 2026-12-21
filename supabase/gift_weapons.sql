@@ -1,4 +1,4 @@
--- Sarhad Siege · lets the owner give weapons to players from the Control panel.
+-- Jay Bohol · lets the owner give weapons to players from the Control panel.
 -- Paste into Supabase > SQL Editor > New query > Run. Safe to run again.
 
 create table if not exists public.grants (

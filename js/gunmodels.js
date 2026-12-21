@@ -1,4 +1,4 @@
-/* Sarhad Siege · first-person gun models with gloved hands. Original designs built in code (no downloaded art).
+/* Jay Bohol · first-person gun models with gloved hands. Original designs built in code (no downloaded art).
    Looks only: damage, fire rate, ammo and reload times stay in weapons.js. Each model keeps the old frame
    (barrel along -z, same sight height), so aiming down sights lines up exactly as before.
    Units: u = distance forward along the barrel (z = -u), y = up, x = right. */

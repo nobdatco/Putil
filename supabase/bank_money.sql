@@ -1,4 +1,4 @@
--- Sarhad Siege · the leaderboard's Money tab shows how much money each player has in the bank right now.
+-- Jay Bohol · the leaderboard's Money tab shows how much money each player has in the bank right now.
 -- Paste into Supabase > SQL Editor > New query > Run. Safe to run again.
 
 alter table public.leaderboard add column if not exists cash bigint not null default 0;

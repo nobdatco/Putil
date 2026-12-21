@@ -1,4 +1,4 @@
-/* Sarhad Siege · real-looking vehicles. Trucks get a cab-over cab with glass, grille, lights, mirrors and a painted
+/* Jay Bohol · real-looking vehicles. Trucks get a cab-over cab with glass, grille, lights, mirrors and a painted
    crown panel, a ribbed trailer with rails, doors and landing legs, and proper wheels (rounded tyres, steel rims,
    hubs, twin tyres at the back). Train cars get bogies, wheels, couplers, doors and ladders.
    Collision stays exactly the same boxes as before (now invisible); the speed code joins the new parts into a few draws. */

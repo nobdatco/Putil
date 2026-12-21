@@ -1,5 +1,5 @@
 -- =====================================================================
---  Sarhad Siege · 1v1 Duel results and the Duels leaderboard tab
+--  Jay Bohol · 1v1 Duel results and the Duels leaderboard tab
 --  Paste this whole file into Supabase > SQL Editor > New query > Run.
 --  Safe to run again.
 -- =====================================================================

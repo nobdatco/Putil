@@ -1,4 +1,4 @@
-/* Sarhad Siege · player: input, movement (sprint/toggle sprint, slide, slide-jump, fast fall), weapon handling.
+/* Jay Bohol · player: input, movement (sprint/toggle sprint, slide, slide-jump, fast fall), weapon handling.
    Kept as one entity object so a later 1v1 duel mode can create a second player. */
 const P={pos:new V3(),vel:new V3(),vy:0,ground:true,hp:150,maxHp:150,regen:0,slide:0,slideCd:0,ff:false,eye:1.6,camY:1.6,ammo:{},cur:'pri',sw:0,cool:0,rl:0,adsK:0,recoil:0,kick:0,kickYaw:0,shake:0,fovKick:0,bob:0,flashT:0,sprintOn:false,burstLeft:0,burstT:0,_ch:false,wasGround:true,airJumps:0,airLeft:0,aaT:0,aaTarget:null};
 const SPEED={walk:5.5,sprint:8.5,crouch:3},GRAV=21,JUMP=7.4,RAD=.4,SLIDE_DUR=.8;

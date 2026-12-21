@@ -16,7 +16,8 @@ Setup, once:
 1. In Supabase, open **SQL Editor**, paste all of `supabase/setup.sql`, and press **Run**.
 2. In **Authentication > Sign In / Providers > Email**, turn **Confirm email** off and save.
    (Usernames are turned into made-up sign-in emails, so no confirmation email could ever arrive.)
-3. Sign in to the game as **Admin** (the owner login; it becomes a real online account the first time), then run this in the SQL Editor to unlock the control panel (use another username instead of Admin to make that account an owner):
+3. Run `supabase/admin_login.sql`, then in **Authentication > Users > Add user** create the Admin user once: email `admin@<your project host>` (the host in `js/config.js`, e.g. `abcd.supabase.co`), a long private password, and tick **Auto Confirm User**. The Admin password is only ever stored by Supabase, never in this code.
+4. Sign in to the game as **Admin**, then run this in the SQL Editor to unlock the control panel (use another username instead of Admin to make that account an owner):
    `insert into public.admins (user_id) select id from public.profiles where lower(username) = lower('Admin') on conflict do nothing;`
 
 1v1 Duel: run `supabase/duel.sql` in the SQL Editor once for the Duels leaderboard. Players find each other through

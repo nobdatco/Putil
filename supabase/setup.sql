@@ -1,5 +1,5 @@
 -- =====================================================================
---  Sarhad Siege · Supabase setup
+--  Jay Bohol · Supabase setup
 --  Paste this whole file into Supabase > SQL Editor > New query > Run.
 --  Safe to run again: it only adds what is missing and refreshes rules.
 -- =====================================================================

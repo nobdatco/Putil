@@ -1,4 +1,4 @@
-/* Sarhad Siege · weapon system: 10 weapons, viewmodels, hitscan, explosives */
+/* Jay Bohol · weapon system: 10 weapons, viewmodels, hitscan, explosives */
 const WEAPONS=[
  {id:'ar',name:'Assault Rifle',type:'Assault rifle',slot:'pri',price:0,snd:'mid',dmg:12,head:1.25,cd:.1,mag:24,res:96,auto:1,spread:.014,reload:1.6,speed:1,kick:.012,drop:[50,150,.5],sight:{y:0.2,z:0.02},zoom:.75,info:'Full-auto all-rounder'},
  {id:'carbine',name:'Burst Carbine',type:'Burst rifle',slot:'pri',price:800,snd:'mid',dmg:15,head:1.4,cd:.38,burst:3,burstGap:.07,mag:24,res:96,spread:.009,reload:1.7,speed:1,kick:.014,drop:[60,150,.6],sight:{y:0.205,z:0},zoom:.75,info:'3-round bursts, very accurate'},

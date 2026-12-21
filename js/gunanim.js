@@ -1,4 +1,4 @@
-/* Sarhad Siege · gun animation (looks only): hip and aim pose, draw, reload, inspect (V), recoil, sway, bob, sprint,
+/* Jay Bohol · gun animation (looks only): hip and aim pose, draw, reload, inspect (V), recoil, sway, bob, sprint,
    moving parts (bolts, slides, pump, cylinder, drum, string), hands and sleeves, shell casings, muzzle flash and smoke.
    Runs after player.js each frame and only moves the viewmodel, so damage, timings and aim stay exactly as before. */
 'use strict';

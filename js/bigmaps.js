@@ -1,4 +1,4 @@
-/* Sarhad Siege · bigger maps. Each arena grows by about half, and the new ground gets its own places to fight in:
+/* Jay Bohol · bigger maps. Each arena grows by about half, and the new ground gets its own places to fight in:
    customs halls, container yards, guard towers, a rail station, a fuel stop and more trucks and cover.
    The old middle of every map stays exactly where it was. Built from the same boxes as before, so the
    graphics levels texture them and the speed code joins them into a few draws. */

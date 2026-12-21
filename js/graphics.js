@@ -1,4 +1,4 @@
-/* Sarhad Siege · graphics quality: Low, Medium, High, Epic, Ultra.
+/* Jay Bohol · graphics quality: Low, Medium, High, Epic, Ultra.
    Looks only. Nothing here changes hitboxes, damage, movement or AI:
    collision boxes stay in world.js, and every extra mesh added here is decoration that bullets and players ignore. */
 'use strict';

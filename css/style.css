@@ -1,4 +1,4 @@
-/* Sarhad Siege styles
+/* Jay Bohol styles
    VOICE: tense, metallic, military-arcade
    IDEA: a frontier checkpoint at dusk; menus are stencilled steel plates
    PICTURE: the live 3D border arena fills the screen behind every menu
@@ -145,7 +145,7 @@ select{font:15px Inter,sans-serif;background:#141b21;color:#fff;border:1px solid
 #hScore{font-size:28px;color:#fff}
 #hSpr{display:block;font-size:16px;color:var(--go);min-height:1em}
 @media(max-width:600px){#mapName{display:none}}
-#gClaude{font-size:22px}.two .btn{font-size:18px;white-space:nowrap}
+.two .btn{font-size:18px;white-space:nowrap}
 #hHp.heal{animation:hl .5s}@keyframes hl{0%{box-shadow:0 0 0 2px #3ddc84,0 0 18px #3ddc84}100%{box-shadow:none}}
 #hStrike{font-size:17px;color:#9aa7b2}#hStrike.ready{color:var(--go)}
 #tStrike{left:28px;bottom:150px;width:64px;height:64px;border-color:var(--go);font-size:15px}
@@ -204,7 +204,7 @@ td.acts{white-space:nowrap;text-align:right}td.acts .btn{margin-left:6px;font-si
 #load{background:radial-gradient(circle at 50% 40%,#18222b,#07090b 75%)}
 .bar{border-radius:5px}
 .bb .bar.sh{height:6px;margin-bottom:3px}.bb .bar.sh i{background:linear-gradient(90deg,#2a9df4,#8fe3ff);box-shadow:0 0 10px rgba(110,210,255,.6)}
-#onlineBox[hidden]{display:none!important}
+
 
 /* controls + HUD layout editor */
 #ctlList .w{padding:6px 12px}#ctlList .w b{font-size:21px}

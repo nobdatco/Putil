@@ -1,4 +1,4 @@
-/* Sarhad Siege · boot: intro (Jay Bohol → SS → Sarhad Siege), menu scene that changes every 5 s, main loop */
+/* Jay Bohol · boot: intro (Jay Bohol → Combat Arena), menu scene that changes every 5 s, main loop */
 const clock=new THREE.Clock();let menuA=0,menuCycleT=0,menuIdx=0;
 function cycleMenuMap(){const f=$('fade');f.style.opacity=1;setTimeout(()=>{if(MODE.cur==='intro'||MODE.cur==='play'||MODE.cur==='load'){f.style.opacity=0;return}menuIdx=(menuIdx+1)%MAPS.length;buildMap(MAPS[menuIdx]);applyQuality();showMapName();menuA=Math.random()*6;f.style.opacity=0},460)}
 function showMapName(){if(!MAP)return;$('mapName').innerHTML=esc(MAP.name)+'<small>'+esc(MAP.side.toUpperCase())+'</small>'}

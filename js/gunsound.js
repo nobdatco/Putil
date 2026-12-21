@@ -1,4 +1,4 @@
-/* Sarhad Siege · gun sounds made in code (no sound files): each shot mixes a sharp crack, a filtered body, a low thump,
+/* Jay Bohol · gun sounds made in code (no sound files): each shot mixes a sharp crack, a filtered body, a low thump,
    a mechanical click and a short echo tail; reloads get clicks, slides and rattles. A few variations per sound so
    fast fire does not sound like a loop. Sounds are built a little at a time after the first click, so nothing stalls. */
 'use strict';

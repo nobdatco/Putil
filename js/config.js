@@ -1,4 +1,4 @@
-/* Sarhad Siege · online database settings (Supabase).
+/* Jay Bohol · online database settings (Supabase).
    The publishable key is meant to be public: what players can do is limited by the database's security rules (see supabase/setup.sql). */
 const SUPABASE_URL='https://opnjfwqvtjigtcyzijco.supabase.co';
 const SUPABASE_KEY='sb_publishable_aUV6u_NEos8ff02oqnxoMA_eju9Tez3';

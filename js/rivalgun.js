@@ -1,4 +1,4 @@
-/* Sarhad Siege · the other player in a Duel holds the same gun model they hold in first person (switches when they swap),
+/* Jay Bohol · the other player in a Duel holds the same gun model they hold in first person (switches when they swap),
    aims it with both hands, and the old black block is hidden. Looks only: hits, damage and netcode stay in duel.js. */
 'use strict';
 (function(){

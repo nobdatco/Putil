@@ -2,7 +2,7 @@
    The home screen shows the map carousel (the 3D map behind it follows the one you pick), your rank and coins,
    who is online, and the shortcuts Create lobby / Find match / Join room. Made by Jay Bohol. */
 'use strict';
-SCREENS.push('ranked','classic','training','custom','nvote');
+SCREENS.push('ranked','classic','custom','nvote');
 const MODES=[
  {id:'ranked',n:'Ranked 5v5',d:'Competitive matches with rank points. Real players first.',i:'★'},
  {id:'classic',n:'Classic',d:'Casual matches without rank consequences.',i:'⚔'},
@@ -72,7 +72,7 @@ const HOME={
   if(m==='custom'){this.openCustom();return}
   this.openSetup(m)},
  openRanked(){
-  if(!this.onlineOk()){$('rMsg').textContent='Ranked needs an online account. Sign in with your Claude account to play ranked.'}else $('rMsg').textContent='';
+  if(!this.onlineOk()){$('rMsg').textContent='Ranked needs an online account. Sign in with your username and password while connected to the game server to play ranked.'}else $('rMsg').textContent='';
   RK.paint();this.paintSearch();this.paintParty();show('ranked');
  },
  paintSearch(){
