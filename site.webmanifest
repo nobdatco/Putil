@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Jay Bohol",
-  "short_name": "Jay Bohol",
-  "description": "A fast first-person shooter by Jay Bohol.",
+  "name": "Combat Arena",
+  "short_name": "Combat Arena",
+  "description": "Combat Arena: a fast first-person shooter by Jay Bohol with ranked 5v5.",
   "start_url": "/",
   "scope": "/",
   "display": "fullscreen",

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Jay Bohol</title>
+<title>Combat Arena</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
-<meta name="claude:search" content="Jay Bohol is a fast first-person shooter that runs in the browser, made by Jay Bohol. Players sign in, pick from thirteen low-poly weapons including a crossbow, flare gun and throwing daggers, then slide, slide-jump and fast-fall across border-themed arenas and an unfinished athletics oval while fighting three waves of brawlers, shooters, drones, spray spammers, a Juggernaut mini-boss and a flying Titan boss. It has an animated SS intro, a main menu whose scene changes every few seconds, an armory shop, settings and an online leaderboard.">
+<meta name="claude:search" content="Combat Arena is a fast first-person shooter that runs in the browser, made by Jay Bohol. It has ranked 5v5 matches with nine rank tiers, classic and training matches against AI, and custom rooms. Players sign in, pick from thirteen low-poly weapons including a crossbow, flare gun and throwing daggers, then slide, slide-jump and fast-fall across border-themed arenas and an unfinished athletics oval while fighting three waves of brawlers, shooters, drones, spray spammers, a Juggernaut mini-boss and a flying Titan boss. It has an animated SS intro, a main menu whose scene changes every few seconds, an armory shop, settings and an online leaderboard.">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -13,18 +13,19 @@
 <link rel="stylesheet" href="css/ui2.css">
 <link rel="stylesheet" href="css/duel.css">
 <link rel="stylesheet" href="css/team.css">
+<link rel="stylesheet" href="css/home.css">
 <link rel="stylesheet" href="css/landscape.css">
 <link rel="stylesheet" href="css/extras.css">
 </head><body>
 <div id="intro" class="scr on">
   <div id="studio" class="tt">Jay Bohol<small>presents</small></div>
-  <div id="logo" class="tt"><span>J</span><span class="x">AY&nbsp;</span><span>B</span><span class="x">OHOL</span></div>
+  <div id="logo" class="tt"><span>C</span><span class="x">OMBAT&nbsp;</span><span>A</span><span class="x">RENA</span></div>
   <div id="iload"><div class="bar"><i id="ibar"></i></div><div id="istat">Loading</div></div>
   <div id="skip">Click to skip</div>
 </div>
-<div id="load" class="scr"><div class="mid"><div id="lmap" class="tt">Jay Bohol</div><div id="lsub"></div><div class="bar"><i id="lbar"></i></div><div id="lpct">0%</div><div id="ltip"></div></div><div class="brand">Made by Jay Bohol</div></div>
+<div id="load" class="scr"><div class="mid"><div id="lmap" class="tt">Combat Arena</div><div id="lsub"></div><div class="bar"><i id="lbar"></i></div><div id="lpct">0%</div><div id="ltip"></div></div><div class="brand">Made by Jay Bohol</div></div>
 <div id="login" class="scr"><div class="col">
-  <h1 class="tt"><small>MADE BY</small>Jay Bohol</h1>
+  <h1 class="tt"><small>JAY BOHOL PRESENTS</small>Combat Arena</h1>
   <div id="onlineBox" style="display:contents">
   <div class="tag">Online account</div>
   <button class="btn pri" id="gClaude">Continue with Claude account</button>
@@ -49,24 +50,81 @@
   </form>
   <p class="note" id="dbNote"></p>
 </div></div>
-<div id="menu" class="scr"><div class="col">
-  <h1 class="tt"><small>MADE BY</small>Jay Bohol</h1>
-  <div class="who" id="mWho"></div>
-  <div class="cash" id="mCash"></div>
-  <button class="btn pri" id="bPlay">Play</button>
-  <button class="btn" id="bDuel">Duels</button>
-  <button class="btn" id="bArm">Armory</button>
-  <button class="btn" id="bLb">Leaderboard</button>
-  <button class="btn" id="bSet">Settings</button>
-  <button class="btn" id="bAdmin" hidden>Control panel</button>
-  <button class="btn" id="bAcct">Account</button>
-  <a class="btn" id="bApk" href="/download/SarhadSiege.apk" download="SarhadSiege.apk" hidden>Download Android app</a>
-  <button class="btn" id="bOut">Sign out</button>
-  <div class="motd" id="motd" hidden></div>
-  <button class="onl" id="mOnline" hidden></button>
-  <div class="spacer"></div>
-  <div class="foot" id="mProg"></div><div class="foot" id="mCtl"></div><div class="foot">Made by Jay Bohol</div>
-</div><div id="mapName" class="tt"></div></div>
+<div id="menu" class="scr home">
+ <div class="hTop">
+  <div class="hProf"><div class="hAv" id="hAv"></div><div class="hWho"><span id="mWho"></span><span id="hRank" class="hRank"></span></div></div>
+  <div class="hMid"><div class="motd" id="motd" hidden></div><button id="qPill" class="qPill" type="button" hidden></button></div>
+  <div class="hRight"><div class="hCoin"><i class="coin"></i><b id="mCash" class="cash"></b></div><button class="hIcon" id="bSet" type="button" aria-label="Settings">&#9881;</button></div>
+ </div>
+ <div class="hSide">
+  <h1 class="hLogo tt"><small>JAY BOHOL PRESENTS</small>COMBAT <span>ARENA</span></h1>
+  <button class="hNav on" id="bHome" type="button"><i>&#8962;</i>Home</button>
+  <button class="hNav" id="bDuel" type="button"><i>&#9876;</i>Duels</button>
+  <button class="hNav" id="bPlay" type="button"><i>&#9760;</i>Waves</button>
+  <button class="hNav" id="bArm" type="button"><i>&#10022;</i>Loadout</button>
+  <button class="hNav" id="bLb" type="button"><i>&#9819;</i>Leaderboard</button>
+  <button class="hNav" id="bAcct" type="button"><i>&#9786;</i>Account</button>
+  <button class="hNav" id="bAdmin" type="button" hidden><i>&#9881;</i>Control panel</button>
+  <a class="hNav" id="bApk" href="/download/SarhadSiege.apk" download="SarhadSiege.apk" hidden><i>&#8681;</i>Android app</a>
+  <button class="hNav" id="bOut" type="button"><i>&#10162;</i>Sign out</button>
+ </div>
+ <div class="hCenter">
+  <div class="hParty" id="hParty" hidden></div><p class="hPartyNote" id="hPartyNote" hidden></p>
+  <div class="hMapsWrap"><button class="hArrow" id="hMapL" type="button" aria-label="Previous maps">&#8249;</button><div class="hMaps" id="hMaps"></div><button class="hArrow" id="hMapR" type="button" aria-label="Next maps">&#8250;</button></div>
+ </div>
+ <div class="hOnBox" id="hOnBox"><button class="hOnHead" id="hOnToggle" type="button"><span class="dot"></span><b id="hOnN">Online (0)</b></button><div class="hOnList" id="hOnline"></div></div>
+ <button class="hNew" id="hNew" type="button"></button>
+ <div class="hQuick"><button class="hQ" id="hCreate" type="button">Create lobby</button><button class="hQ" id="hFind" type="button">Find match</button><button class="hQ" id="hJoin" type="button">Join room</button></div>
+ <div class="hBottom"><div class="hModes" id="hModes"></div><div class="hModeInfo" id="hModeInfo"></div></div>
+ <button class="hPlay" id="hPlay" type="button">PLAY<span>&raquo;</span></button>
+ <div class="hFoot"><span class="foot" id="mProg"></span><span class="foot" id="mCtl"></span></div>
+ <button class="onl" id="mOnline" hidden></button>
+ <div id="mapName" class="tt"></div>
+</div>
+<div id="ranked" class="scr"><div class="col wide">
+ <h2 class="tt">Ranked 5v5</h2>
+ <div class="rkLine" id="rkLine"></div>
+ <p class="note">Competitive 5v5 on big maps only. You are matched with real players of a similar skill first. Win to gain rank points, lose to drop.</p>
+ <div class="hParty" id="rParty" hidden></div>
+ <div class="rSearch" id="rSearch" hidden></div>
+ <p class="msg" id="rMsg" role="status"></p>
+ <button class="btn pri" id="rFind" type="button">Find match</button>
+ <button class="btn" id="rCancel" type="button" hidden>Cancel search</button>
+ <button class="btn" id="rBack" type="button">Back</button>
+</div></div>
+<div id="classic" class="scr"><div class="col wide">
+ <h2 class="tt" id="suTitle">Classic</h2><p class="note" id="suNote"></p>
+ <div class="tag">Team size</div><div class="seg" id="suSize"><button type="button" data-n="1">1v1</button><button type="button" data-n="2">2v2</button><button type="button" data-n="3">3v3</button><button type="button" data-n="4">4v4</button><button type="button" data-n="5">5v5</button></div>
+ <div class="tag">Mode</div><div class="seg" id="suMode"><button type="button" data-m="elim">Elimination</button><button type="button" data-m="tdm">Team Deathmatch</button></div>
+ <div id="suDiffBox" hidden><div class="tag">AI difficulty</div><div class="seg" id="suDiff"><button type="button" data-d="1">Easy</button><button type="button" data-d="2">Normal</button><button type="button" data-d="3">Hard</button></div></div>
+ <label class="row">Map <select id="suMap"></select></label>
+ <p class="note" id="suRule"></p>
+ <button class="btn pri" id="suGo" type="button">Start</button>
+ <button class="btn" id="suBack" type="button">Back</button>
+</div></div>
+<div id="custom" class="scr"><div class="col wide">
+ <h2 class="tt">Custom Match</h2><p class="note">Create a private match and share the room code, or join a friend's room. Missing players can be filled with bots.</p>
+ <div id="cStart0"><button class="btn pri" id="cCreate" type="button">Create room</button><div class="tag">Join a room</div><div class="two"><label class="fld" style="margin:0"><input id="cCodeIn" maxlength="6" placeholder="ROOM CODE" autocomplete="off" autocapitalize="characters"></label><button class="btn sm pri" id="cJoin" type="button">Join</button></div></div>
+ <div id="cRoom" hidden>
+  <div class="cCodeBox">Room code <b id="cCode"></b></div>
+  <div class="tag">Players</div><div class="nvList" id="cPlayers"></div>
+  <div class="tag">Team size</div><div class="seg" id="cSize"><button type="button" data-n="1">1v1</button><button type="button" data-n="2">2v2</button><button type="button" data-n="3">3v3</button><button type="button" data-n="4">4v4</button><button type="button" data-n="5">5v5</button></div>
+  <div class="tag">Mode</div><div class="seg" id="cMode"><button type="button" data-m="elim">Elimination</button><button type="button" data-m="tdm">Team Deathmatch</button></div>
+  <div class="tag">Bot difficulty</div><div class="seg" id="cDiff"><button type="button" data-d="1">Easy</button><button type="button" data-d="2">Normal</button><button type="button" data-d="3">Hard</button></div>
+  <label class="row">Map <select id="cMap"></select></label>
+  <label class="chk"><input type="checkbox" id="cFill"> Fill empty slots with bots</label>
+  <button class="btn pri" id="cGo" type="button">Start match</button><p class="note" id="cWait" hidden>Waiting for the host to start…</p>
+  <button class="btn" id="cLeave" type="button">Leave room</button>
+ </div>
+ <p class="msg" id="cNote" role="status"></p>
+ <button class="btn" id="cBack" type="button">Back</button>
+</div></div>
+<div id="nvote" class="scr"><div class="col wide xwide">
+ <h2 class="tt">Match found</h2><p class="note" id="nvT"></p>
+ <div class="nvMaps" id="nvMaps"></div>
+ <div class="nvTeams" id="nvTeams"></div>
+ <button class="btn" id="nvLeave" type="button">Leave</button>
+</div></div>
 <div id="arm" class="scr"><div class="col wide">
   <h2 class="tt">Armory</h2><div class="cash" id="aCash"></div><p class="note" id="aNote"></p>
   <div class="tag">Primary</div><div class="wlist" id="aPri"></div>
@@ -107,15 +165,9 @@
 </div></div>
 <div id="duel" class="scr"><div class="col wide">
   <h2 class="tt">Duels</h2>
-  <p class="note">Pick your weapons, then play 1v1 to 5v5 against computer bots, or duel one real player online.</p>
+  <p class="note">One real player, first to 5 rounds. For team matches against AI, use Classic or Training on the home screen.</p>
   <input type="hidden" id="dMap" value="any">
   <div class="dload"><div class="tag">Your loadout</div><label class="row">Primary <select id="dPri"></select></label><label class="row">Secondary <select id="dSec"></select></label></div>
-  <div class="tag">Team match vs bots</div>
-  <div class="seg" id="tSize" role="group" aria-label="Team size"><button type="button" data-n="1">1v1</button><button type="button" data-n="2">2v2</button><button type="button" data-n="3">3v3</button><button type="button" data-n="4">4v4</button><button type="button" data-n="5">5v5</button></div>
-  <div class="seg" id="tMode" role="group" aria-label="Game mode"><button type="button" data-m="elim">Elimination</button><button type="button" data-m="tdm">Team Deathmatch</button></div>
-  <label class="row">Map <select id="tMap"></select></label>
-  <p class="note" id="tNote"></p>
-  <button class="btn pri" id="tGo" type="button">Start team match</button>
   <div class="tag">1v1 against a real player (online)</div>
   <button class="btn pri" id="dFind">Find opponent</button>
   <div class="tag" id="dOnTag">Online now</div>
@@ -203,6 +255,8 @@
   <div class="pl" id="hHp"><span id="hHpN">150</span><div class="bar"><i id="hHpB" style="width:100%"></i></div><small id="hSpr"></small></div>
   <div class="pl" id="hAm"><div id="hWep"></div><span id="hAmmo">0</span> <span id="hRes"></span><div id="hRl"></div><div id="hStrike" style="display:none"></div></div>
   <div id="tbar"></div>
+  <div id="pinv" class="pinv" hidden><span id="pinvT"></span><button class="btn sm pri" id="pinvYes" type="button">Accept</button><button class="btn sm" id="pinvNo" type="button">Decline</button></div>
+  <div id="mfound" class="mfound" hidden><b id="mfoundT"></b></div>
   <div id="slideFx"></div>
   <div id="xh"><i></i><i></i><i></i><i></i></div><div id="hm"></div><div id="dmg"></div><div id="dir"></div><div id="msg"></div><div id="feed"></div>
 </div>
@@ -241,6 +295,9 @@
 <script src="js/duel.js"></script>
 <script src="js/rivalgun.js"></script>
 <script src="js/uifx.js"></script>
+<script src="js/ranks.js"></script>
 <script src="js/teamduel.js"></script>
+<script src="js/netmatch.js"></script>
+<script src="js/home.js"></script>
 <script src="js/main.js"></script>
 </body></html>

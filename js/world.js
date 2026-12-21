@@ -5,8 +5,6 @@ const MAPS=[
   tips:['Stand on the grandstand tiers for height, but you are exposed up there.','Riflemen peek out from the concrete barriers. Watch both edges.']},
  {id:'stadium',name:'City Stadium',side:'Unfinished sports complex',sky:0xb9c4c9,fog:[0xb9c4c9,70,190],ground:0xa6a399,sun:[0xffffff,1.0],hemi:[0xe6ecf0,0x55504a,.8],bx:24,bz:58,
   tips:['The infield is wide open. Sprint and slide to cross it fast instead of walking through the open.','Climb the scaffolding on either side for a rooftop view down both straights.']},
-  {id:'llcc',name:'LLCC Oval',side:'Construction-site athletics stadium',sky:0xc3cdd0,fog:[0xc3cdd0,58,175],ground:0x8d877c,sun:[0xfff1d2,1.05],hemi:[0xe7eceb,0x514941,.82],bx:36,bz:52,
-  tips:['The oval has eight full lanes, but the unfinished grandstands wrap around every bend. Use the scaffolding for high ground.','Bare infield patches and construction materials break up the sightlines. Watch the crane side for ambushes.']},
  {id:'khokhrapar',name:'Khokhrapar Desert',side:'Thar rail depot',sky:0xf3d9a6,fog:[0xf3d9a6,45,130],ground:0xd8b47a,sun:[0xfff0d0,1.15],hemi:[0xfff2dc,0x7a5a36,.7],bx:36,bz:36,
   tips:['The train cars are long walls of cover. Slide through the gaps between them.','Walk under the old water tower to break line of sight.']},
  {id:'torkham',name:'Torkham Pass',side:'Mountain pass',sky:0xa9b9c6,fog:[0xa9b9c6,35,110],ground:0x8c775a,sun:[0xf2f4ff,1.0],hemi:[0xdce6f0,0x4a3c2c,.8],bx:16,bz:42,
@@ -84,48 +82,6 @@ const BUILD={
   solidBox(14,0,22,6,2.6,2.4,0x6e7a5e);solidBox(-12,0,-8,.9,3,.9,0xbfb6a6);
  }
 ,
-  llcc(){
-   const B=MAP,PI=Math.PI;
-   const path=(r)=>{
-    const seg=(a,b,w,c)=>{const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),m=deco(BOXG,c,(a[0]+b[0])/2,.045,(a[1]+b[1])/2,w,.055,len,false);m.rotation.y=Math.atan2(dx,dz);return m};
-    seg([r,-22],[r,22],1.35,0x9d3b30);seg([-r,22],[-r,-22],1.35,0x9d3b30);
-    for(let a=0;a<PI;a+=PI/12)seg([r*Math.cos(a),22+r*Math.sin(a)],[r*Math.cos(a+PI/12),22+r*Math.sin(a+PI/12)],1.35,0x9d3b30);
-    for(let a=PI;a<PI*2;a+=PI/12)seg([r*Math.cos(a),-22+r*Math.sin(a)],[r*Math.cos(a+PI/12),-22+r*Math.sin(a+PI/12)],1.35,0x9d3b30);
-   };
-   const line=(r)=>{
-    const seg=(a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),m=deco(BOXG,0xe6dfd0,(a[0]+b[0])/2,.12,(a[1]+b[1])/2,.16,.045,len,false);m.rotation.y=Math.atan2(dx,dz)};
-    seg([r,-22],[r,22]);seg([-r,22],[-r,-22]);
-    for(let a=0;a<PI;a+=PI/12)seg([r*Math.cos(a),22+r*Math.sin(a)],[r*Math.cos(a+PI/12),22+r*Math.sin(a+PI/12)]);
-    for(let a=PI;a<PI*2;a+=PI/12)seg([r*Math.cos(a),-22+r*Math.sin(a)],[r*Math.cos(a+PI/12),-22+r*Math.sin(a+PI/12)]);
-   };
-   for(let i=0;i<8;i++)path(14+i*1.45);
-   for(let i=0;i<=8;i++)line(13.25+i*1.45);
-   deco(BOXG,0x7e9555,0,.02,0,25,.04,45,false);deco(BOXG,0xa9aa78,0,.055,0,20,.025,39,false);
-   for(const[x,z,w,d,c]of[[-5,2,8,9,0x9e957d],[5,-8,6,7,0xb3a889],[0,12,10,5,0x8c866f],[-8,-15,5,8,0xaaa07c]])deco(BOXG,c,x,.08,z,w,.04,d,false);
-   for(const[x,z]of[[-9,-5],[-3,7],[8,4],[5,-17]])deco(SPH,0x73864d,x,.22,z,2.2,.3,1.5,false);
-   for(const s of[-1,1]){
-    for(let i=0;i<7;i++)solidBox(s*(20+i*1.15),0,0,1.25,(i+1)*.62,47,i%2?0xc8c1b2:0xb1aba0);
-    solidBox(s*28,0,0,1.2,5.3,47,0x9c9990);
-    for(let z=-21;z<=21;z+=7){deco(CYL,0x697078,s*27.2,6,z,.08,3.2,.08);deco(BOXG,0x7d8588,s*27.2,8.2,z,2.4,.18,.18,false)}
-   }
-   const standR=20.3;
-   for(const end of[-1,1])for(let i=0;i<13;i++){
-    const a=(i/12)*PI,x=standR*Math.cos(a),z=end*22+end*standR*Math.sin(a),yaw=end>0?a:PI+a;
-    const post=deco(CYL,0x697078,x,3.1,z,.09,6.2,.09);post.rotation.z=Math.sin(yaw)*.08;
-    const deck=deco(BOXG,i%2?0xc8c1b2:0xb1aba0,x,1.0,z,2.6,.9,1.7,false);deck.rotation.y=yaw;
-    const roof=deco(BOXG,0x8f9696,x,5.9,z,2.8,.16,2.0,false);roof.rotation.y=yaw;
-   }
-   for(const end of[-1,1])for(let i=0;i<7;i++){
-    const a=(i+.5)/7*PI,x=23*Math.cos(a),z=end*22+end*23*Math.sin(a);
-    const beam=deco(BOXG,0xd0a33d,x,8.2,z,.18,.18,7,false);beam.rotation.y=end>0?a:PI+a;
-   }
-   deco(CYL,0xd2a43c,-31,10,-34,.22,19,.22);deco(BOXG,0xd2a43c,-27.5,19,-34,.28,.28,8,false);deco(BOXG,0x33383c,-31,1,-34,1.8,2,1.8,false);
-   for(const[x,z,w,d,h]of[[-29,-28,4,3,2.5],[-24,-31,3,3,2],[-27,31,4,3,2.2],[27,31,3,4,2.5],[28,-30,3,3,1.8]])solidBox(x,0,z,w,h,d,0x90744f);
-   for(const[x,z]of[[-15,-36],[16,-35],[-17,35],[16,36]]){solidBox(x,0,z,1.3,1.6,1.3,0x7b6a4e);deco(BOXG,0xb9b0a1,x,1.75,z,1.6,.18,1.6,false)}
-   for(const[x,z]of[[-33,-10],[-33,15],[33,-12],[33,15]])deco(CYL,0x6b7071,x,3.4,z,.12,6.8,.12);
-   for(const x of[-9,-3,3,9])solidBox(x,0,-27,1.6,1.1,.65,0xbeb8aa);
-   deco(BOXG,0xf2eee2,0,.16,-22,2.2,.06,.3,false);
-  },
  stadium(){
   const B=MAP;
   // infield: a big open plain of grass/sand, kept clear so you can slide the whole way across it

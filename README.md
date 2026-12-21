@@ -1,4 +1,4 @@
-# Jay Bohol
+# Combat Arena
 
 A first-person shooter that runs in the browser, made by Jay Bohol.
 
@@ -29,3 +29,13 @@ and when it ends the result is only accepted if it fits the time the match reall
 but a determined cheater can still send believable fake results, because the game itself runs in the player's browser.
 
 If Supabase cannot be reached, the game falls back to keeping accounts and scores in the player's own browser.
+
+
+## Update: Combat Arena
+
+- **Renamed to Combat Arena.** New home screen: map carousel (the 3D map behind it follows the card you pick), rank badge, coins, online players with a duo invite button, and the Create lobby / Find match / Join room shortcuts.
+- **Game modes:** Ranked 5v5, Classic, Training, Custom Match (room code).
+- **Ranked:** nine tiers (Bronze 0, Silver 100, Gold 250, Platinum 450, Diamond 700, Master 1000, Grandmaster 1500, Legend 2000, Mythic 2500). Victory +15, Defeat -10, Draw 0, plus a performance adjustment (+5, +3, 0, -2). Hidden MMR (Elo, K=24) is used for matchmaking. Real players first; if nobody is found after 2 to 3 minutes the empty slots are filled with AI players. AI difficulty follows the lobby's average MMR. 5v5 only uses the big maps.
+- **Team matches:** `js/teamduel.js` (match engine, AI players), `js/netmatch.js` (queue, balancing, map vote, duo, custom rooms, host handover), `js/ranks.js` (ranks, MMR, performance), `js/home.js` + `css/home.css` (screens).
+- **New map LLCC Oval** (`js/llcc.js`), compact boss bar that can be moved in Settings > Controls > HUD layout.
+- **Database:** run `supabase/team_duel.sql` and `supabase/ranked.sql` once in the Supabase SQL Editor.
