@@ -40,3 +40,4 @@ If Supabase cannot be reached, the game falls back to keeping accounts and score
 - **Team matches:** `js/teamduel.js` (match engine, AI players), `js/netmatch.js` (queue, balancing, map vote, duo, custom rooms, host handover), `js/ranks.js` (ranks, MMR, performance), `js/home.js` + `css/home.css` (screens).
 - **New map LLCC Oval** (`js/llcc.js`), compact boss bar that can be moved in Settings > Controls > HUD layout.
 - **Database:** run `supabase/team_duel.sql` and `supabase/ranked.sql` once in the Supabase SQL Editor.
+- **Saved rank, history, Top 10, profiles:** run `supabase/history_ranks.sql` once (safe to run again). It replaces what ranked.sql did and adds the last-100-games history. Without it, rank only stays in one browser.

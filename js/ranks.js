@@ -53,16 +53,22 @@ function humanName(used){
 function botFace(){const f=(typeof FACES!=='undefined'?FACES:[]);return f.length&&Math.random()<.6?f[Math.floor(Math.random()*f.length)].id:''}
 
 /* ---- my rank, kept in Supabase (supabase/ranked.sql) with a local copy so the screen never waits ---- */
-const RK={pts:0,mmr:MMR_START,w:0,l:0,d:0,peak:0,ok:false,
+const RK={pts:0,mmr:MMR_START,w:0,l:0,d:0,peak:0,k:0,de:0,a:0,dmg:0,best:0,leaves:0,ok:false,err:'',
  key(){return 'ca_rank_'+(AUTH.uid||AUTH.name||'guest')},
- loadLocal(){try{const j=JSON.parse(localStorage.getItem(this.key())||'{}');this.pts=+j.pts||0;this.mmr=+j.mmr||MMR_START;this.w=+j.w||0;this.l=+j.l||0;this.d=+j.d||0;this.peak=+j.peak||0}catch(e){}},
- saveLocal(){try{localStorage.setItem(this.key(),JSON.stringify({pts:this.pts,mmr:this.mmr,w:this.w,l:this.l,d:this.d,peak:this.peak}))}catch(e){}},
+ loadLocal(){try{const j=JSON.parse(localStorage.getItem(this.key())||'{}');this.pts=+j.pts||0;this.mmr=+j.mmr||MMR_START;this.w=+j.w||0;this.l=+j.l||0;this.d=+j.d||0;this.peak=+j.peak||0;this.k=+j.k||0;this.de=+j.de||0;this.a=+j.a||0;this.dmg=+j.dmg||0;this.best=+j.best||0}catch(e){}},
+ saveLocal(){try{localStorage.setItem(this.key(),JSON.stringify({pts:this.pts,mmr:this.mmr,w:this.w,l:this.l,d:this.d,peak:this.peak,k:this.k,de:this.de,a:this.a,dmg:this.dmg,best:this.best}))}catch(e){}},
+ /* the server copy is the truth: it follows your account to any browser. This browser's copy only fills the screen until it answers. */
  async load(){
-  this.loadLocal();this.paint();
-  if(AUTH.kind!=='online'||!AUTH.sb||!AUTH.uid)return;
-  try{const r=await AUTH.sb.from('ranked_stats').select('points,mmr,wins,losses,draws,peak').eq('id',AUTH.uid).maybeSingle();
-   if(r.error)throw r.error;if(r.data){this.pts=r.data.points;this.mmr=r.data.mmr;this.w=r.data.wins;this.l=r.data.losses;this.d=r.data.draws;this.peak=r.data.peak;this.ok=true}
-   this.saveLocal();this.paint()}catch(e){console.warn('ranked_stats',e&&e.message||e)}},
+  this.ok=false;this.err='';this.loadLocal();this.paint();
+  if(AUTH.kind!=='online'||!AUTH.sb||!AUTH.uid){this.err='offline';return}
+  try{
+   try{await AUTH.sb.rpc('ranked_settle')}catch(e){} /* a ranked match you closed without finishing counts as left */
+   const r=await AUTH.sb.from('ranked_stats').select('*').eq('id',AUTH.uid).maybeSingle();
+   if(r.error)throw r.error;
+   if(r.data){const x=r.data;this.pts=x.points;this.mmr=x.mmr;this.w=x.wins;this.l=x.losses;this.d=x.draws;this.peak=x.peak;this.k=x.kills||0;this.de=x.deaths||0;this.a=x.assists||0;this.dmg=+x.damage||0;this.best=x.best_streak||0;this.leaves=x.leaves||0}
+   else{this.pts=0;this.mmr=MMR_START;this.w=this.l=this.d=this.peak=this.k=this.de=this.a=this.dmg=this.best=0} /* no row yet: a brand new account on the server */
+   this.ok=true;this.saveLocal();this.paint()}
+  catch(e){this.err=(e&&e.message)||'error';console.warn('ranked_stats',this.err);this.paint()}},
  paint(){const r=rankFor(this.pts),el=document.getElementById('hRank');if(el)el.innerHTML=rankBadge(this.pts)+'<span><b>'+esc(r.name)+'</b><small>'+this.pts+' RP'+(r.next?' · '+r.toNext+' to '+esc(r.next.n):' · top rank')+'</small></span>';
   const rl=document.getElementById('rkLine');if(rl)rl.innerHTML=rankBadge(this.pts,1)+'<div><b>'+esc(r.name)+'</b> · '+this.pts+' rank points<div class="rkbar"><i style="width:'+Math.round(r.prog*100)+'%"></i></div><small>'+(r.next?r.toNext+' points to '+esc(r.next.n):'You are at the top')+' · '+this.w+'W '+this.l+'L '+this.d+'D</small></div>'},
  /* apply a finished ranked match; the server answer wins if it arrives */

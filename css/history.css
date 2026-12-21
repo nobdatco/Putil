@@ -1,0 +1,41 @@
+/* Combat Arena · Ranked overview, Top 10, History and Win rate screens. Made by Jay Bohol. */
+.onl{display:none!important} /* the old "only you are online" pill is gone */
+.hProf{cursor:pointer;border-radius:10px;padding:2px 8px 2px 2px;transition:background .15s}
+.hProf:hover,.hProf:focus-visible{background:rgba(120,160,255,.16);outline:none}
+.acBtns{display:flex;gap:8px}.acBtns .btn{flex:1}
+.up{color:#3ddc84}.dn{color:#ff6a55}
+.rkerr{color:#ffb4a8!important}
+.rkTiers{display:grid;grid-template-columns:1fr;gap:5px}
+.rkT{display:flex;align-items:center;gap:8px;padding:7px 9px;background:var(--plate);border:1px solid #2c3640;border-left:3px solid var(--rc);position:relative}
+.rkT b{font:600 20px/1 Teko,sans-serif;color:#fff}.rkT span:not(.rkb){font-size:11px;color:#a9b6c2;margin-left:auto;white-space:nowrap}
+.rkT.me{background:rgba(255,201,51,.12);border-color:var(--gold)}.rkT em{position:absolute;top:-7px;right:6px;font:700 10px Inter,sans-serif;font-style:normal;background:var(--gold);color:#111;padding:1px 6px;border-radius:8px}
+.rkRules{display:grid;gap:4px}.rkR{display:flex;justify-content:space-between;padding:7px 12px;background:var(--plate);border:1px solid #2c3640;font-size:15px}
+.rkR b{font:600 20px/1 Teko,sans-serif;color:#fff}.rkR b.up{color:#3ddc84}.rkR b.dn{color:#ff6a55}.rkR span{font:600 20px/1 Teko,sans-serif;color:#fff}
+.rkRules .note b.up{color:#3ddc84}.rkRules .note b.dn{color:#ff8a78}
+.rkTop{display:grid;gap:5px}
+.rkP{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:#fff;padding:7px 12px;background:var(--plate);border:1px solid #2c3640;cursor:pointer}
+.rkP:hover{border-color:var(--gold)}.rkP.me{background:rgba(255,201,51,.12);border-color:var(--gold)}
+.rkP .no{font:700 24px/1 Teko,sans-serif;width:26px;color:var(--gold);text-align:center}
+.rkP .nm{flex:1;min-width:0}.rkP .nm b{display:block;font:600 21px/1 Teko,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rkP .nm small{display:block;font-size:11px;color:#a9b6c2;margin-top:2px}
+.rkP .pt{font:600 22px/1 Teko,sans-serif;color:#fff}
+.rkFind{display:flex;gap:6px}.rkFind input{flex:1;min-width:0;font:inherit;padding:8px 10px;color:#fff;background:var(--plate);border:1px solid #2c3640;border-radius:4px}
+.pfHead{display:flex;align-items:center;gap:14px}.pfHead h2{margin:0}.pfHead h2 small{font-size:.5em;color:#a9b6c2}
+.pfSub{color:#c9d6ff;font-size:14px}
+.pfTabs{display:flex;gap:8px;margin-top:6px}.pfTabs .btn{flex:1}
+.pfFilter{display:flex;flex-wrap:wrap;gap:5px}.pfFilter button{font:600 14px Inter,sans-serif;padding:6px 12px;color:#cfd8df;background:var(--plate);border:1px solid #2c3640;border-radius:14px;cursor:pointer}
+.pfFilter button.on{background:var(--gold);color:#111;border-color:var(--gold)}
+.hrow{display:grid;grid-template-columns:112px 1fr 84px 104px;gap:10px;align-items:center;padding:8px 12px;background:var(--plate);border:1px solid #2c3640;border-left:4px solid #6b7782;margin-bottom:5px}
+.hrow.win{border-left-color:#3ddc84}.hrow.loss{border-left-color:#ff6a55}
+.hrow b{display:block;font:600 21px/1 Teko,sans-serif;color:#fff}.hrow small{display:block;font-size:11px;color:#a9b6c2;margin-top:2px}
+.hrow.win .hres>b{color:#3ddc84}.hrow.loss .hres>b{color:#ff8a78}
+.hpt{font:700 15px Inter,sans-serif;color:#cfd8df}.hpt.up{color:#3ddc84}.hpt.dn{color:#ff6a55}.hpt.kd{font-size:12px;font-weight:600;color:#a9b6c2}
+.hkda,.hdmg{text-align:right;white-space:nowrap}.hres b{white-space:nowrap}.hmid{min-width:0}.hmid b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stBig{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;background:linear-gradient(90deg,rgba(255,201,51,.16),rgba(255,201,51,.03));border:1px solid var(--gold)}
+.stBig small{display:block;font-size:12px;color:#c9d6ff;text-transform:uppercase;letter-spacing:.1em}.stBig b{font:700 64px/1 Teko,sans-serif;color:#fff}
+.stWL{display:grid;gap:2px;text-align:right}.stWL span{font:600 26px/1 Teko,sans-serif;color:#fff}.stWL em{font-style:normal;font-size:12px;color:#a9b6c2}
+.stGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.stT{padding:9px 12px;background:var(--plate);border:1px solid #2c3640}.stT small{display:block;font-size:11px;color:#a9b6c2;text-transform:uppercase;letter-spacing:.08em}
+.stT b{display:block;font:600 28px/1.1 Teko,sans-serif;color:#fff}.stT em{font-style:normal;font-size:11px;color:#9fb0e0}
+@media(max-width:560px){.hrow{grid-template-columns:1fr 1fr;grid-template-areas:"res kda" "mid mid" "dmg dmg"}.hres{grid-area:res}.hkda{grid-area:kda}.hmid{grid-area:mid}.hdmg{grid-area:dmg;text-align:left}.stBig b{font-size:48px}}
+/* the pause screen of a live match is see-through so you can watch the fight */
+#pause.live{background:linear-gradient(90deg,rgba(5,7,9,.72),rgba(5,7,9,.15) 60%,transparent)}

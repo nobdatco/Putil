@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="css/home.css">
 <link rel="stylesheet" href="css/landscape.css">
 <link rel="stylesheet" href="css/extras.css">
+<link rel="stylesheet" href="css/history.css">
 </head><body>
 <div id="rot" role="alert" aria-hidden="true"><div class="rotBox"><svg viewBox="0 0 64 64" width="84" height="84" aria-hidden="true"><rect x="22" y="6" width="20" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="3"><animateTransform attributeName="transform" type="rotate" values="0 32 24;0 32 24;-90 32 24;-90 32 24;0 32 24" keyTimes="0;.25;.5;.85;1" dur="3s" repeatCount="indefinite"/></rect><path d="M12 54c10 6 30 6 40 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><b>Rotate your phone</b><span>Combat Arena plays in landscape.</span></div></div>
 <div id="intro" class="scr on">
@@ -48,7 +49,7 @@
 </div></div>
 <div id="menu" class="scr home">
  <div class="hTop">
-  <div class="hProf"><div class="hAv" id="hAv"></div><div class="hWho"><span id="mWho"></span><span id="hRank" class="hRank"></span></div></div>
+  <div class="hProf" id="hProf" role="button" tabindex="0" title="Open your account, history and stats"><div class="hAv" id="hAv"></div><div class="hWho"><span id="mWho"></span><span id="hRank" class="hRank"></span></div></div>
   <div class="hMid"><div class="motd" id="motd" hidden></div><button id="qPill" class="qPill" type="button" hidden></button></div>
   <div class="hRight"><div class="hCoin"><i class="coin"></i><b id="mCash" class="cash"></b></div><button class="hIcon" id="bSet" type="button" aria-label="Settings">&#9881;</button></div>
  </div>
@@ -58,6 +59,7 @@
   <button class="hNav" id="bDuel" type="button"><i>&#9876;</i>Duels</button>
   <button class="hNav" id="bPlay" type="button"><i>&#9760;</i>Waves</button>
   <button class="hNav" id="bArm" type="button"><i>&#10022;</i>Loadout</button>
+  <button class="hNav" id="bRanked" type="button"><i>&#9733;</i>Ranked</button>
   <button class="hNav" id="bLb" type="button"><i>&#9819;</i>Leaderboard</button>
   <button class="hNav" id="bAcct" type="button"><i>&#9786;</i>Account</button>
   <button class="hNav" id="bAdmin" type="button" hidden><i>&#9881;</i>Control panel</button>
@@ -77,6 +79,28 @@
  <button class="onl" id="mOnline" hidden></button>
  <div id="mapName" class="tt"></div>
 </div>
+<div id="rkov" class="scr"><div class="col wide">
+ <h2 class="tt">Ranked</h2>
+ <div class="rkLine" id="rkLine2"></div>
+ <div class="tag">Top 10 players</div>
+ <div class="rkTop" id="rkTop"></div>
+ <div class="tag">Rank tiers</div>
+ <div class="rkTiers" id="rkTiers"></div>
+ <div class="tag">How rank points work</div>
+ <div class="rkRules" id="rkRules"></div>
+ <div class="tag">Look up a player</div>
+ <div class="rkFind"><input id="rkQ" maxlength="16" placeholder="Player name" autocomplete="off"><button class="btn sm" id="rkGo" type="button">Search</button></div>
+ <div class="rkTop" id="rkRes"></div>
+ <button class="btn pri" id="rkPlay" type="button">Play ranked</button>
+ <button class="btn" id="rkvBack" type="button">Back</button>
+</div></div>
+<div id="prof" class="scr"><div class="col wide">
+ <div class="pfHead" id="pfHead"></div>
+ <div class="pfTabs"><button class="btn sm" id="pfTabS" type="button">Win rate</button><button class="btn sm" id="pfTabH" type="button">History</button></div>
+ <div class="pfFilter" id="pfFilter"></div>
+ <div id="pfBody"></div>
+ <button class="btn" id="pfBack" type="button">Back</button>
+</div></div>
 <div id="ranked" class="scr"><div class="col wide">
  <h2 class="tt">Ranked 5v5</h2>
  <div class="rkLine" id="rkLine"></div>
@@ -217,6 +241,7 @@
 <div id="acct" class="scr"><div class="col">
   <h2 class="tt">Account</h2>
   <div class="who" id="aWho"></div>
+  <div class="acBtns"><button class="btn sm" id="acHist" type="button">History</button><button class="btn sm" id="acStats" type="button">Win rate</button></div>
   <div class="tag">Character face</div>
   <div id="faceGrid"></div>
   <button class="btn sm pri" id="faceSave" type="button" disabled>Save face</button>
@@ -295,6 +320,7 @@
 <script src="js/teamduel.js"></script>
 <script src="js/netmatch.js"></script>
 <script src="js/home.js"></script>
+<script src="js/history.js"></script>
 <script src="js/orient.js"></script>
 <script src="js/main.js"></script>
 </body></html>

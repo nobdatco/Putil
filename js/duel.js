@@ -388,7 +388,7 @@ const ONLINE={ch:null,uid:null,st:'',list:[],inv:null,invT:null,out:null,
   L.sort((a,b)=>(a.uid===this.uid?-1:b.uid===this.uid?1:a.name.localeCompare(b.name)));this.list=L;this.render()},
  label:{menu:'In the menus',play:'Playing waves',duel:'In a duel',search:'Looking for a duel'},
  render(){
-  const n=this.list.length,el=$('mOnline');el.hidden=!n;el.textContent=n===1?'Only you are online right now':n+' players online · see who and challenge them';
+  const n=this.list.length,el=$('mOnline');el.hidden=true; /* the old pill is gone: the Online list on the home screen shows who is here */
   $('dOnTag').textContent='Online now ('+n+')';
   const busy=!!(DUEL.lobby||DUEL.room||DUEL.active);
   const others=this.list.filter(p=>p.uid!==this.uid).length;

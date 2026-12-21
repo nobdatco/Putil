@@ -45,7 +45,7 @@ const TEAM={
   this.members=R.map(r=>this.mk(Object.assign({},r,{me:!!r.me||(!!r.uid&&r.uid===AUTH.uid&&!!r.human)})));
   this.me=this.members.find(x=>x.me)||this.members[0];this.me.me=true;this.myAbs=this.me.abs;
   loadout={pri:AUTH.save.pri,sec:AUTH.save.sec};
-  this.active=true;this.state='load';this.reported=false;this.lastEnded=false;
+  this.active=true;this.state='load';this.reported=false;this.histDone=false;this.lastEnded=false;
   document.body.classList.add('inteam');
   const nmode=this.mode==='elim'?'Elimination':'Team Deathmatch',sz=this.size+'v'+this.size;
   loading(map.name,KIND_NAME[this.kind]+' · '+sz+' · '+nmode,[nmode+(this.mode==='elim'?': one life per round.':': you respawn after a few seconds.'),'Aim for the head. Headshots do more damage.','Stick with your team.'],1400,()=>{clearActors();buildMap(map);applyQuality()},()=>{
@@ -245,8 +245,11 @@ const TEAM={
    msg+=' Rank points '+(r.delta>=0?'+':'')+r.delta+'.';
    const rr=rankFor(RK.pts);
    extra='<div class="rkres"><div>'+rankBadge(RK.pts,1)+'<b>'+esc(rr.name)+'</b></div><div class="rkd '+(r.delta>=0?'up':'dn')+'">'+(r.delta>=0?'+':'')+r.delta+' RP</div><small>'+esc(RESULT_NAME[res])+' '+(RANK_POINTS[res]>=0?'+':'')+RANK_POINTS[res]+' · performance '+pl.n+' '+(pl.b>=0?'+':'')+pl.b+'</small><div class="rkbar"><i style="width:'+Math.round(rr.prog*100)+'%"></i></div></div>';
-   this.reportRanked(res,perf,avg(mineT),avg(oppT));
-  }else if(this.kind==='classic'&&res!=='draw')this.reportClassic(res);
+   this.reportRanked(res,perf,avg(mineT),avg(oppT),false);
+  }else{
+   if(this.kind==='classic'&&res!=='draw')this.reportClassic(res);
+   if(this.kind==='classic'||this.kind==='custom')this.reportHistory(res,false,pl.n);
+  }
   return{msg,html:extra+this.board()};
  },
  board(){
@@ -254,21 +257,26 @@ const TEAM={
   const tb=(t,cls,list)=>'<div class="tcol '+cls+'"><h4>'+t+'</h4><table><thead><tr><th>Player</th><th>K</th><th>D</th><th>A</th><th>Dmg</th></tr></thead><tbody>'+list.sort((a,b)=>b.k-a.k||b.dmg-a.dmg).map(row).join('')+'</tbody></table></div>';
   return '<div class="tsb">'+tb('Your team','me',this.members.filter(m=>m.abs===my))+tb('Enemy team','op',this.members.filter(m=>m.abs!==my))+'</div>';
  },
- reportRanked(res,perf,tm,om){
+ modeName(){return this.mode==='elim'?'Elimination':'Team Deathmatch'},
+ reportHistory(res,left,perfName){
+  if(this.histDone)return;this.histDone=true;
+  if(typeof HIST!=='undefined')HIST.record(this.kind,this.id,res,{map:MATCH.map&&MATCH.map.name,mode:this.modeName(),size:this.size,k:this.me.k,d:this.me.d,a:this.me.a,dmg:this.me.dmg,perf:perfName,left})
+ },
+ reportRanked(res,perf,tm,om,left){
   if(this.reported)return;this.reported=true;if(AUTH.kind!=='online'||!AUTH.sb)return;
-  AUTH.sb.rpc('record_ranked',{p_match:this.id,p_result:res,p_perf:+perf.toFixed(3),p_team_mmr:Math.round(tm),p_opp_mmr:Math.round(om),p_kills:Math.min(this.me.k,80),p_deaths:Math.min(this.me.d,80),p_assists:Math.min(this.me.a,80),p_damage:Math.min(Math.round(this.me.dmg),20000)})
-   .then(r=>{if(r&&r.error){console.warn('record_ranked',r.error.message);return}const d=Array.isArray(r.data)?r.data[0]:r.data;if(d&&typeof d.points==='number'){RK.pts=d.points;RK.mmr=d.mmr;RK.saveLocal();RK.paint()}},e=>console.warn(e));
+  AUTH.sb.rpc('record_ranked',{p_map:String(MATCH.map&&MATCH.map.name||'').slice(0,40),p_mode:this.modeName(),p_left:!!left,p_match:this.id,p_result:res,p_perf:+perf.toFixed(3),p_team_mmr:Math.round(tm),p_opp_mmr:Math.round(om),p_kills:Math.min(this.me.k,80),p_deaths:Math.min(this.me.d,80),p_assists:Math.min(this.me.a,80),p_damage:Math.min(Math.round(this.me.dmg),20000)})
+   .then(r=>{if(r&&r.error){console.warn('record_ranked',r.error.message);return}const d=Array.isArray(r.data)?r.data[0]:r.data;if(d&&typeof d.points==='number'){RK.pts=d.points;RK.mmr=d.mmr;RK.saveLocal();RK.paint();RK.load()}},e=>console.warn(e));
  },
  reportClassic(res){
   if(this.reported)return;this.reported=true;if(AUTH.kind!=='online'||!AUTH.sb)return;
   AUTH.sb.rpc('record_team_duel',{p_match:this.id,p_result:res,p_kills:Math.min(this.me.k,60),p_deaths:Math.min(this.me.d,30)}).then(r=>{if(r&&r.error)console.warn('record_team_duel',r.error.message);LB_ROWS=null},e=>console.warn(e));
  },
- quit(){ /* leaving a ranked match that is still being decided counts as a loss */
+ quit(){ /* leaving a team match that is still being decided is a loss and costs rank points, even if your team was winning */
   if(!this.active)return;
   if(this.state!=='done'&&this.state!=='load'){
    this.send('left',{r:this.me.rid});
-   if(this.kind==='ranked'){RK.apply('loss',0,RK.mmr,RK.mmr);this.reportRanked('loss',0,RK.mmr,RK.mmr)}
-   else if(this.kind==='classic')this.reportClassic('loss');
+   if(this.kind==='ranked'){RK.apply('loss',0,RK.mmr,RK.mmr);this.reportRanked('loss',0,RK.mmr,RK.mmr,true)}
+   else if(this.kind==='classic'||this.kind==='custom'){if(this.kind==='classic')this.reportClassic('loss');this.reportHistory('loss',true,'Left')}
    this.state='done'}
   this.teardown();
  },
@@ -343,11 +351,32 @@ AI.tbot=AI.tally=(e,dt)=>TEAM.think(e,dt);
 {const _ds=droneStrike;droneStrike=function(){if(MATCH.mode==='team'){feed('Drone Strike is off in team matches');return}_ds()}}
 {const _us=updateStrike;updateStrike=function(dt){_us(dt);if(MATCH.mode==='team'){$('hStrike').style.display='none';$('tStrike').style.display='none'}}}
 {const _ha=hudAmmo;hudAmmo=function(){_ha();if(MATCH.mode==='team'&&/buy|B /i.test($('hRl').textContent))$('hRl').textContent='Out of spare ammo until you respawn'}}
-{const _rp=renderPauseInfo;renderPauseInfo=function(){if(MATCH.mode!=='team'){return _rp()}$('pInfo').textContent=KIND_NAME[TEAM.kind]+' · '+TEAM.size+'v'+TEAM.size+' '+(TEAM.mode==='elim'?'Elimination':'Team Deathmatch')+(TEAM.net?' · the match keeps running while you are paused':' · the match is paused');$('pAmmo').hidden=true}}
+/* ranked, classic and custom keep running while the pause or settings screen is open; training and waves still stop */
+function teamLive(){return MATCH.mode==='team'&&TEAM.active&&TEAM.kind!=='training'&&TEAM.state!=='done'&&TEAM.state!=='load'}
+{const _rp=renderPauseInfo;renderPauseInfo=function(){
+ const live=teamLive();$('pause').classList.toggle('live',live);$('pQuit').textContent=live?'Leave match (counts as a loss)':'Quit to menu';
+ if(MATCH.mode!=='team'){$('pQuit').textContent='Quit to menu';return _rp()}
+ $('pInfo').textContent=KIND_NAME[TEAM.kind]+' · '+TEAM.size+'v'+TEAM.size+' '+TEAM.modeName()+(live?' · the match keeps going, you can be hit':' · the match is paused');$('pAmmo').hidden=true}}
+/* leaving a live match asks first, because it costs points */
+{const _pq=$('pQuit').onclick;$('pQuit').onclick=function(){
+ if(teamLive()&&TEAM.kind!=='training'){const msg=TEAM.kind==='ranked'?'Leave this ranked match? It counts as a loss and you lose rank points, even if your team is winning.':'Leave this match? It counts as a loss.';if(!confirm(msg))return}
+ _pq()}}
 {const _q=MATCH.quit.bind(MATCH);MATCH.quit=function(){if(TEAM.active){TEAM.quit();return}_q()}}
 /* stand still during the countdown and while down in Elimination */
 {const _upd=updatePlayer;updatePlayer=function(dt){_upd(dt);const L=TEAM.lockAt;if(TEAM.active&&L){P.pos.x=L[0];P.pos.z=L[1];P.vel.set(0,0,0);rig.position.x=L[0];rig.position.z=L[1]}}}
 /* end screen: the button goes back to the main menu */
 {const _n=$('oNext').onclick;$('oNext').onclick=function(){if(TEAM.lastEnded){TEAM.lastEnded=false;clearActors();toMenu();return}_n()}}
 {const _m=$('oMenu').onclick;$('oMenu').onclick=function(){TEAM.lastEnded=false;_m()}}
-addEventListener('pagehide',()=>{if(TEAM.active&&TEAM.state!=='done'&&TEAM.state!=='load'){if(TEAM.kind==='ranked')TEAM.reportRanked('loss',0,RK.mmr,RK.mmr);else if(TEAM.kind==='classic')TEAM.reportClassic('loss')}});
+/* closing the tab or app in a live match is the same as leaving: send the loss with a request that survives the page closing */
+addEventListener('pagehide',()=>{
+ if(!(TEAM.active&&TEAM.state!=='done'&&TEAM.state!=='load'&&TEAM.id))return;
+ const k=TEAM.kind;if(k!=='ranked'&&k!=='classic'&&k!=='custom')return;
+ if(TEAM.reported&&k==='ranked')return;
+ try{const tok=AUTH._session&&AUTH._session.access_token;if(!tok||AUTH.kind!=='online')return;
+  const call=(fn,body)=>fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:'Bearer '+tok},body:JSON.stringify(body)});
+  const mp=String(MATCH.map&&MATCH.map.name||'').slice(0,40),md=TEAM.modeName();
+  if(k==='ranked'){TEAM.reported=true;RK.apply('loss',0,RK.mmr,RK.mmr);call('record_ranked',{p_match:TEAM.id,p_result:'loss',p_perf:0,p_team_mmr:Math.round(RK.mmr),p_opp_mmr:Math.round(RK.mmr),p_kills:Math.min(TEAM.me.k,80),p_deaths:Math.min(TEAM.me.d,80),p_assists:Math.min(TEAM.me.a,80),p_damage:Math.min(Math.round(TEAM.me.dmg),20000),p_map:mp,p_mode:md,p_left:true})}
+  else{if(k==='classic'&&!TEAM.reported){TEAM.reported=true;call('record_team_duel',{p_match:TEAM.id,p_result:'loss',p_kills:Math.min(TEAM.me.k,60),p_deaths:Math.min(TEAM.me.d,30)})}
+   if(!TEAM.histDone){TEAM.histDone=true;call('record_history',{p_match:TEAM.id,p_kind:k,p_result:'loss',p_map:mp,p_mode:md,p_size:TEAM.size,p_kills:Math.min(TEAM.me.k,80),p_deaths:Math.min(TEAM.me.d,80),p_assists:Math.min(TEAM.me.a,80),p_damage:Math.min(Math.round(TEAM.me.dmg),20000),p_perf:'Left',p_left:true})}}
+ }catch(e){}
+});

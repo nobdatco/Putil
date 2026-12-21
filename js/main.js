@@ -5,7 +5,10 @@ function showMapName(){if(!MAP)return;$('mapName').innerHTML=esc(MAP.name)+'<sma
 function loop(){
  requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);
  try{
-  if(MODE.cur==='play'){
+  /* team matches (ranked, classic, custom) never freeze: pause/settings opens on top while the match keeps running */
+  const live=MODE.cur==='pause'&&typeof teamLive==='function'&&teamLive();
+  if(live){for(const k in K)K[k]=false;spaceHeld=false;mouseL=mouseR=false;TOUCH.mx=TOUCH.my=0;TOUCH.fire=false;TOUCH.aim=false;TOUCH.crouch=false;TOUCH.sprint=false}
+  if(MODE.cur==='play'||live){
    updatePlayer(dt);updateEnemies(dt);updateShots(dt);updatePlayerProjectiles(dt);updatePicks(dt);updateStrike(dt);updateDmgNums(dt);MATCH.tick(dt);
    if(hmT>0){hmT-=dt;if(hmT<=0)$('hm').style.opacity=0}
    if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.opacity=0}
