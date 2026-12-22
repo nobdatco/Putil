@@ -41,9 +41,10 @@ const TEAM={
   this.cfg=cfg;this.kind=cfg.kind||'classic';this.mode=cfg.mode==='tdm'?'tdm':'elim';this.size=cfg.size||5;this.net=cfg.net||null;this.host=cfg.net?cfg.net.isHost():true;
   this.id=cfg.matchId||(crypto.randomUUID?crypto.randomUUID():'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,10));
   this.diff=cfg.diff||2;this.D=DIFF[this.diff]||DIFF[2];
-  const R=cfg.roster||this.offlineRoster(this.size,this.kind==='ranked');
+  const R=cfg.roster||this.offlineRoster(this.size,this.kind!=='training');
   this.members=R.map(r=>this.mk(Object.assign({},r,{me:!!r.me||(!!r.uid&&r.uid===AUTH.uid&&!!r.human)})));
   this.me=this.members.find(x=>x.me)||this.members[0];this.me.me=true;this.myAbs=this.me.abs;
+  this.rollSkill();
   loadout={pri:AUTH.save.pri,sec:AUTH.save.sec};
   this.active=true;this.state='load';this.reported=false;this.histDone=false;this.lastEnded=false;
   document.body.classList.add('inteam');
@@ -82,7 +83,7 @@ const TEAM={
   if(this.rel(m)==='B'){const i=ENEMIES.indexOf(e);if(al&&i<0){ENEMIES.push(e);rebuildTargets()}else if(!al&&i>=0){ENEMIES.splice(i,1);rebuildTargets()}}},
  putBot(m){const e=m.ent,n=this.members.filter(x=>x.abs===m.abs).length,[x,z]=this.spawnPos(m.abs,this.slotOf(m),n);
   e.g.position.set(x,0,z);e.vel.set(0,0,0);e.hp=e.max;e.cd=rand(.8,1.6);e.think=0;e.detour=0;e.burn=0;e.tg=null;e.los=false;e.net=null;
-  e.yaw=m.abs==='R'?0:Math.PI;e.g.rotation.y=e.yaw;m.dmgFrom={};this.setAlive(m,true)},
+  e.yaw=m.abs==='R'?0:Math.PI;e.g.rotation.y=e.yaw;m.dmgFrom={};e.sl=0;e.slCd=rand(1,3);this.slidePose(e);this.setAlive(m,true)},
  placeAll(){
   const m=this.me,n=this.members.filter(x=>x.abs===m.abs).length,[mx,mz]=this.spawnPos(m.abs,this.slotOf(m),n);
   resetPlayer(mx,mz,m.abs==='R');this.lockAt=[mx,mz];mouseL=false;hudHp();hudAmmo();m.alive=true;m.dmgFrom={};this.meDead=false;
@@ -111,16 +112,21 @@ const TEAM={
  },
  netOut(){
   this.send('s',{r:this.me.rid,x:+P.pos.x.toFixed(2),y:+P.pos.y.toFixed(2),z:+P.pos.z.toFixed(2),yaw:+rig.rotation.y.toFixed(2),hp:Math.round(P.hp),al:this.me.alive?1:0});
-  if(this.host){const L=[];for(const m of this.members){if(m.me||m.human||!m.ent)continue;const e=m.ent,p=e.g.position;L.push([m.rid,+p.x.toFixed(2),+p.z.toFixed(2),+e.yaw.toFixed(2),Math.round(e.hp),e.alive?1:0,e.walk>.1?1:0,Math.round(m.dmg)])}
+  if(this.host){const L=[];for(const m of this.members){if(m.me||m.human||!m.ent)continue;const e=m.ent,p=e.g.position;L.push([m.rid,+p.x.toFixed(2),+p.z.toFixed(2),+e.yaw.toFixed(2),Math.round(e.hp),e.alive?1:0,e.walk>.1?1:0,Math.round(m.dmg),e.sl>0?1:0])}
    if(L.length)this.send('b',{L})}
  },
 
+ /* every AI player gets their own skill. Ranked and Classic: drawn from the table for the rank of the human players. Custom and Training: the level that was picked. */
+ rollSkill(){
+  const hum=this.members.filter(m=>m.human||m.me),pts=hum.length?hum.reduce((s,m)=>s+(m.me?RK.pts:(m.pts||0)),0)/hum.length:RK.pts;this.refPts=pts;
+  for(const m of this.members)if(!m.human&&!m.me)this.skill(m)},
+ skill(m){m.lvl=this.kind==='ranked'||this.kind==='classic'?rollDiff(this.refPts||0):(this.diff||2);m.D=DIFF[m.lvl]||this.D},
  /* ---------- AI player brain ---------- */
  think(e,dt){
   if(e.puppet){this.puppetStep(e,dt);return}
   if(!e.alive)return;
   if(this.state!=='fight'){e.walk=0;e.vel.multiplyScalar(Math.max(0,1-dt*8));animateLegs(e,dt);return}
-  const p=e.g.position,D=this.D;
+  const p=e.g.position,D=(e.m&&e.m.D)||this.D;
   if(e.think<=0){e.think=D.react*.6+Math.random()*.15;const old=e.tg;e.tg=this.pickTarget(e);if(e.tg&&e.tg!==old)e.rt=D.react+Math.random()*.25;
    if(e.tg){const q=e.tg===TEAM_ME?P.pos:e.tg.g.position;e.los=hasLOS(new V3(p.x,p.y+1.6,p.z),new V3(q.x,q.y+1.4,q.z))}else e.los=false}
   const tg=e.tg;e.rt-=dt;
@@ -130,10 +136,15 @@ const TEAM={
   let mx=q.x,mz=q.z,sp=e.T.speed*D.spd;
   if(e.los&&dist<13){mx=p.x-dx/dist*8;mz=p.z-dz/dist*8;sp*=.8}
   else if(e.los&&dist<26){mx=p.x+(-dz/dist)*e.strafe*8;mz=p.z+(dx/dist)*e.strafe*8;sp*=.7}
+  /* slide like a player: a short burst of speed in one direction, low to the ground. Better players slide more often. */
+  e.slCd=(e.slCd||0)-dt;
+  if(e.sl>0){e.sl-=dt;mx=e.slX;mz=e.slZ;sp=e.T.speed*D.spd*(1.3+Math.max(0,e.sl)*1.1)}
+  else if(e.slCd<=0&&e.walk>2&&dist>7&&Math.random()<dt*(e.los?.45:.3)*(.5+D.acc*.35)){e.sl=.8;e.slCd=rand(3,6.5);e.slX=mx;e.slZ=mz;if(dist<22)SFX.slide()}
   for(const o of this.all){if(o===e||!o.alive)continue;const ox=p.x-o.g.position.x,oz=p.z-o.g.position.z,od=Math.hypot(ox,oz);if(od<1.8&&od>.01){mx+=ox/od*3;mz+=oz/od*3}}
-  steer(e,mx,mz,sp,dt);faceTo(e,q.x,q.z,dt,9);animateLegs(e,dt);
+  steer(e,mx,mz,sp,dt);faceTo(e,q.x,q.z,dt,9);animateLegs(e,dt);this.slidePose(e);
   if(e.los&&dist<58&&e.cd<=0&&e.rt<=0){e.burst++;e.cd=rand(.45,.8)*D.cd;if(e.burst>=4){e.burst=0;e.cd=rand(1,1.6)*D.cd}this.botShoot(e,tg,dist)}
  },
+ slidePose(e){const on=e.sl>0,s=e.T.scale||1;e.g.scale.y=s*(on?.62:1);if(on){e.legs[0].rotation.x=-1.25;e.legs[1].rotation.x=-1.25}},
  pickTarget(e){
   const p=e.g.position,list=[];
   if(e.team==='B'){if(!this.meDead)list.push(TEAM_ME);for(const a of this.A)if(a.alive)list.push(a)}else for(const b of this.B)if(b.alive)list.push(b);
@@ -141,7 +152,7 @@ const TEAM={
   return best;
  },
  botShoot(e,tg,dist){
-  const p=e.g.position,from=new V3(p.x,p.y+1.45,p.z),me=tg===TEAM_ME,q=me?P.pos:tg.g.position,D=this.D;
+  const p=e.g.position,from=new V3(p.x,p.y+1.45,p.z),me=tg===TEAM_ME,q=me?P.pos:tg.g.position,D=(e.m&&e.m.D)||this.D;
   const head=Math.random()<.12,end=new V3(q.x,q.y+(head?1.65:1.0),q.z);
   const hit=Math.random()<clamp((.5-dist/90)*D.acc,.1,.62);
   if(!hit){end.x+=rand(-1.4,1.4);end.y+=rand(-.5,.6);end.z+=rand(-1.4,1.4)}
@@ -161,10 +172,12 @@ const TEAM={
  },
  assists(v,by){const now=performance.now(),a=[];for(const r in v.dmgFrom)if(now-v.dmgFrom[r]<6000&&(!by||r!==by.rid)&&r!==v.rid)a.push(r);return a},
  kill(v,by){ /* the one who owns v (the host for AI players, the player themself for a human) decides it and tells everyone */
-  const m={r:v.rid,by:by?by.rid:null,as:this.assists(v,by)};this.send('dead',m);this.onDead(m);
+  const m={r:v.rid,n:(v.dn||0)+1,by:by?by.rid:null,as:this.assists(v,by)};this.send('dead',m);this.onDead(m);
  },
  onDead(m){
-  const v=this.mem(m.r);if(!v||!v.alive)return;const by=m.by?this.mem(m.by):null;
+  const v=this.mem(m.r);if(!v)return;const by=m.by?this.mem(m.by):null;
+  /* each death has a number, so it is counted exactly once on every phone, even if the 'alive' update of that player arrived first */
+  const n=m.n||((v.dn||0)+1);if(n<=(v.dn||0))return;v.dn=n;
   v.d++;this.setAlive(v,false);
   if(v.ent){const p=v.ent.g.position.clone();p.y+=1;debris(p,v.ent.T.body,8);spark(p,0x50e0ff,5)}
   if(by&&by!==v){by.k++;this.kills[by.abs]++;if(by.me){MATCH.kills++;SFX.kill()}}
@@ -218,7 +231,8 @@ const TEAM={
  finish(w,why){
   if(this.state==='done')return;
   const bd={};for(const m of this.members)if(!m.human&&!m.me)bd[m.rid]=Math.round(m.dmg);
-  this.send('fin',{w,why,win:this.win,kills:this.kills,bd});this.applyFinish(w,why);
+  const sb={};for(const m of this.members)sb[m.rid]=[m.k,m.d,m.a];
+  this.send('fin',{w,why,win:this.win,kills:this.kills,bd,sb});this.applyFinish(w,why);
  },
  applyFinish(w){
   if(this.state==='done')return;this.state='done';this.lockAt=[P.pos.x,P.pos.z];
@@ -228,7 +242,7 @@ const TEAM={
   this.later(()=>{
    const out=this.results(res);this.teardown();
    endScreen(w===null?'Draw':mine?'Victory':'Defeat',out.msg,'Back to lobby',false);
-   $('oDuel').innerHTML=out.html;$('oDuel').hidden=false;$('over').classList.toggle('dwin',mine);$('over').classList.toggle('dlose',w!==null&&!mine);TEAM.lastEnded=true;
+   $('over').classList.add('tres');$('oDuel').innerHTML=out.html;$('oDuel').hidden=false;$('over').classList.toggle('dwin',mine);$('over').classList.toggle('dlose',w!==null&&!mine);TEAM.lastEnded=true;
   },1900);
  },
  /* the final scoreboard and, in ranked, the rank-point result */
@@ -294,14 +308,16 @@ const TEAM={
   switch(m.k){
    case 's':{const v=this.mem(m.r);if(!v||v.me||!v.human||!v.ent)break;const e=v.ent;e.net={x:m.x,z:m.z,yaw:m.yaw};e.hp=m.hp;
      if(!!m.al!==v.alive&&this.state==='fight')this.setAlive(v,!!m.al);break}
-   case 'b':{if(this.host)break;for(const a of m.L){const v=this.mem(a[0]);if(!v||!v.ent||v.me||v.human)continue;const e=v.ent;e.net={x:a[1],z:a[2],yaw:a[3]};e.hp=a[4];e.walk=a[6]?5:0;v.dmg=a[7];
+   case 'b':{if(this.host)break;for(const a of m.L){const v=this.mem(a[0]);if(!v||!v.ent||v.me||v.human)continue;const e=v.ent;e.net={x:a[1],z:a[2],yaw:a[3]};e.hp=a[4];e.walk=a[6]?5:0;v.dmg=a[7];e.sl=a[8]?1:0;
      if(!!a[5]!==v.alive&&this.state==='fight')this.setAlive(v,!!a[5])}break}
    case 'dmg':{if(m.to!==this.me.rid||this.state!=='fight'||this.meDead)break;const by=this.mem(m.by);this.lastHit=by;if(by)by.dmg+=m.d;this.hurtMe(m.d,by,by&&by.ent?by.ent.g.position:P.pos);break}
    case 'hit':{if(!this.host)break;const v=this.mem(m.to);if(v&&v.ent&&v.ent.alive){const by=this.mem(m.by);if(by)by.dmg+=m.d;this.damageBot(v.ent,m.d,by)}break}
    case 'dead':this.onDead(m);break;
    case 'rs':{if(this.host)break;this.round=m.n;this.clock=m.clock;this.state='count';this.cnt=TEAM_COUNT;this.lastHit=null;this.placeAll();this.announceRound();SFX.wave();break}
    case 're':{if(this.host)break;this.win=m.win;this.rounds++;for(const r of m.surv||[]){const v=this.mem(r);if(v)v.surv++}if(this.state==='fight'||this.state==='count')this.applyRoundEnd(m.w,m.why);break}
-   case 'fin':{if(this.host)break;this.win=m.win;this.kills=m.kills;for(const r in m.bd||{}){const v=this.mem(r);if(v)v.dmg=m.bd[r]}this.applyFinish(m.w);break}
+   case 'fin':{if(this.host)break;this.win=m.win;this.kills=m.kills;for(const r in m.bd||{}){const v=this.mem(r);if(v)v.dmg=m.bd[r]}
+    for(const r in m.sb||{}){const v=this.mem(r),x=m.sb[r];if(v&&x){v.k=x[0];v.d=x[1];v.a=x[2]}} /* the host's final scoreboard is what everybody sees */
+    this.applyFinish(m.w);break}
    case 'st':{if(this.host)break;this.clock=m.clock;this.win=m.win;this.kills=m.kills;this.round=m.round;if(m.state==='fight'&&(this.state==='wait'||this.state==='count')){this.state='fight';this.lockAt=null}break}
    case 'stat':{const v=this.mem(m.r);if(v&&!v.me)v.dmg=m.dmg;break}
    case 'sh':{const v=this.mem(m.r);if(!v||v.me||!v.ent||!v.alive)break;const p=v.ent.g.position;tracer(new V3(p.x,p.y+1.45,p.z),new V3(m.x,m.y,m.z),this.rel(v)==='A'?0x7fe0ff:0xff9a5a);if(Math.hypot(p.x-P.pos.x,p.z-P.pos.z)<40)SFX.eshot();break}
@@ -309,7 +325,7 @@ const TEAM={
  },
  /* a real player left: an AI player takes over their slot, name and place */
  takeover(rid){
-  const v=this.mem(rid);if(!v||!v.human||v.me)return;v.human=false;if(v.ent){v.ent.puppet=!this.host;if(this.host){v.ent.cd=1;v.ent.think=0}}
+  const v=this.mem(rid);if(!v||!v.human||v.me)return;v.human=false;this.skill(v);if(v.ent){v.ent.puppet=!this.host;if(this.host){v.ent.cd=1;v.ent.think=0}}
  },
  setHost(b){if(this.host===b)return;this.host=b;for(const m of this.members)if(m.ent&&!m.human)m.ent.puppet=!b;
   if(b&&this.state==='wait')this.startRound()},
@@ -317,7 +333,7 @@ const TEAM={
   const n=e.net;if(!e.alive||!n){animateLegs(e,dt);return}
   const p=e.g.position,k=Math.min(1,dt*10),dx=n.x-p.x,dz=n.z-p.z;
   e.walk=Math.hypot(dx,dz)>.04?e.T.speed:0;p.x+=dx*k;p.z+=dz*k;
-  let dy=n.yaw-e.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;e.yaw+=dy*k;e.g.rotation.y=e.yaw;animateLegs(e,dt);
+  let dy=n.yaw-e.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;e.yaw+=dy*k;e.g.rotation.y=e.yaw;animateLegs(e,dt);this.slidePose(e);
  },
 
  /* ---------- HUD ---------- */
@@ -380,3 +396,6 @@ addEventListener('pagehide',()=>{
    if(!TEAM.histDone){TEAM.histDone=true;call('record_history',{p_match:TEAM.id,p_kind:k,p_result:'loss',p_map:mp,p_mode:md,p_size:TEAM.size,p_kills:Math.min(TEAM.me.k,80),p_deaths:Math.min(TEAM.me.d,80),p_assists:Math.min(TEAM.me.a,80),p_damage:Math.min(Math.round(TEAM.me.dmg),20000),p_perf:'Left',p_left:true})}}
  }catch(e){}
 });
+
+/* any other end screen goes back to the normal narrow panel */
+{const _es=endScreen;endScreen=function(){$('over').classList.remove('tres');return _es.apply(this,arguments)}}

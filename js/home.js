@@ -8,7 +8,7 @@ const MODES=[
  {id:'classic',n:'Classic',d:'Casual matches without rank consequences.',i:'⚔'},
  {id:'training',n:'Training',d:'Practice against AI opponents.',i:'◎'},
  {id:'custom',n:'Custom Match',d:'Create private matches with a room code.',i:'✉'}];
-const DIFF_IDS=[1,2,3];
+const DIFF_IDS=[1,2,3,4,5];
 
 const HOME={
  mode:'ranked',lastMap:null,rkLoaded:null,
@@ -113,7 +113,7 @@ const HOME={
  /* ---------- Classic and Training setup ---------- */
  openSetup(m){
   this.setupMode=m;const s=this.sel[m];$('suTitle').textContent=m==='classic'?'Classic':'Training';
-  $('suDiffBox').hidden=m!=='training';$('suNote').textContent=m==='classic'?'Casual matches without rank consequences. You and AI players against AI players.'+(this.onlineOk()?' Wins and losses count on the Duels leaderboard.':''):'Practice against AI opponents. Nothing is saved.';
+  $('suDiffBox').hidden=m!=='training';$('suNote').textContent=m==='classic'?'Casual matches without rank consequences. Your team against another team.'+(this.onlineOk()?' Wins and losses count on the Duels leaderboard.':''):'Practice against AI opponents. Nothing is saved.';
   this.paintSetup();show('classic');
  },
  mapsFor(n){return n>=5?bigMaps():MAPS},
@@ -124,7 +124,7 @@ const HOME={
   document.querySelectorAll('#suDiff button').forEach(b=>b.classList.toggle('on',+b.dataset.d===(s.d||2)));
   const list=this.mapsFor(s.n);if(s.map!=='any'&&!list.some(x=>x.id===s.map))s.map='any';
   $('suMap').innerHTML='<option value="any">Random map</option>'+list.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');$('suMap').value=s.map;
-  $('suRule').textContent=(s.n>1?'You and '+(s.n-1)+' AI player'+(s.n>2?'s':''):'You')+' vs '+s.n+' AI player'+(s.n>1?'s':'')+'. '+(s.m==='elim'?'Elimination: no respawns, first team to '+TEAM_ROUNDS+' rounds wins.':'Team Deathmatch: respawn after '+TEAM_RESPAWN+' seconds, first team to '+TEAM.killTarget(s.n)+' kills wins.')+(s.n>=5?' 5v5 uses big maps only.':'');
+  const ai=m==='training'?'AI ':'';$('suRule').textContent=(s.n>1?'You and '+(s.n-1)+' '+ai+'teammate'+(s.n>2?'s':''):'You')+' vs '+s.n+' '+ai+'player'+(s.n>1?'s':'')+'. '+(s.m==='elim'?'Elimination: no respawns, first team to '+TEAM_ROUNDS+' rounds wins.':'Team Deathmatch: respawn after '+TEAM_RESPAWN+' seconds, first team to '+TEAM.killTarget(s.n)+' kills wins.')+(s.n>=5?' 5v5 uses big maps only.':'');
   $('suGo').textContent='Start '+s.n+'v'+s.n;
  },
  startSetup(){

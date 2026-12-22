@@ -34,3 +34,21 @@ body.inteam #boss{display:none!important}
 .tcol th:not(:first-child),.tcol td:not(:first-child){text-align:right;width:30px}
 .tcol tr.me td{color:var(--go);font-weight:700}
 @media (max-width:520px){.tsb{grid-template-columns:1fr}}
+
+/* ===== full width match results ===== */
+#over.tres{overflow:auto;background:linear-gradient(180deg,rgba(4,6,9,.94),rgba(4,6,9,.86))}
+#over.tres>.col{position:relative;width:100%;max-width:1200px;margin:0 auto;min-height:100%;bottom:auto;padding:clamp(18px,4vh,44px) clamp(16px,4vw,56px);background:none;box-shadow:none;overflow:visible}
+#over.tres>.col:after{display:none}
+#over.tres #oT{font-size:clamp(52px,9vw,96px);text-align:center;margin:0}
+#over.tres #oT:after{left:50%;margin-left:-32px}
+#over.tres #oS{text-align:center;font-size:clamp(15px,2vw,19px);order:3;max-width:900px;margin:4px auto 6px}
+#over.tres #oDuel{order:2;width:100%;display:grid;gap:14px}
+#over.tres .rkres{max-width:640px;margin:0 auto 4px}
+#over.tres .tsb{gap:16px}
+#over.tres .tcol{padding:14px 18px}
+#over.tres .tcol h4{font-size:30px;margin-bottom:8px}
+#over.tres .tcol table{font-size:clamp(14px,1.6vw,18px)}
+#over.tres .tcol td,#over.tres .tcol th{padding:7px 8px}
+#over.tres .tcol th:not(:first-child),#over.tres .tcol td:not(:first-child){width:12%}
+#over.tres .tcol td:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:0;width:40%}
+#over.tres>.col>.btn{order:4;max-width:420px;width:100%;margin:6px auto 0;text-align:center}

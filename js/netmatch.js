@@ -196,10 +196,10 @@ const NM={
  roomStart(){
   const r=this.room;if(!r||!r.host)return;const c=r.cfg,n=c.size,P=r.players.slice();
   if(P.length>2*n){HOME.roomNote('Too many players for '+n+'v'+n+'. Pick a bigger size.');return}
-  if(!c.fill&&P.length<2){HOME.roomNote('Wait for another player, or turn on bot fill.');return}
+  if(!c.fill&&P.length<2){HOME.roomNote('Wait for another player, or turn on Fill empty slots.');return}
   const used=new Set(P.map(x=>String(x.name).toLowerCase())),roster=[];let bi=0;
   P.forEach((m,i)=>roster.push({rid:'u:'+m.uid,abs:i%2?'B':'R',name:m.name,face:m.face||'',human:true,uid:m.uid,mmr:m.mmr||MMR_START}));
-  if(c.fill)for(const abs of['R','B'])while(roster.filter(x=>x.abs===abs).length<n)roster.push({rid:'b'+(++bi),abs,name:'Bot '+pick(TEAM_NAMES),face:botFace(),human:false,mmr:MMR_START});
+  if(c.fill)for(const abs of['R','B'])while(roster.filter(x=>x.abs===abs).length<n)roster.push({rid:'b'+(++bi),abs,name:humanName(used),face:botFace(),human:false,mmr:MMR_START});
   else{for(const abs of['R','B'])if(!roster.some(x=>x.abs===abs)){HOME.roomNote('Each team needs a player.');return}}
   const size=Math.max(roster.filter(x=>x.abs==='R').length,roster.filter(x=>x.abs==='B').length);
   const mapId=c.map==='any'?pick(MAPS).id:c.map;

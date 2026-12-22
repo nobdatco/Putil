@@ -18,9 +18,14 @@ const RANK_POINTS={win:15,loss:-10,draw:0};
 /* AI difficulty comes from the average MMR of the lobby */
 function diffFromMmr(avg){return avg<700?1:avg<1100?2:3}
 const DIFF={
- 1:{n:'Easy',acc:.7,cd:1.35,dmg:.85,react:.45,spd:.92},
+ 1:{n:'Beginner',acc:.6,cd:1.45,dmg:.8,react:.5,spd:.9},
  2:{n:'Normal',acc:1,cd:1,dmg:1,react:.3,spd:1},
- 3:{n:'Hard',acc:1.4,cd:.78,dmg:1.12,react:.18,spd:1.08}};
+ 3:{n:'Hard',acc:1.4,cd:.78,dmg:1.12,react:.18,spd:1.08},
+ 4:{n:'Pro',acc:1.7,cd:.66,dmg:1.2,react:.13,spd:1.13},
+ 5:{n:'Extreme',acc:2.0,cd:.55,dmg:1.28,react:.09,spd:1.18}};
+/* chance (in %) of each AI player being Beginner, Normal, Hard, Pro or Extreme, by the rank of the human players */
+const DIFF_DIST=[[35,35,20,8,2],[25,32,25,13,5],[18,27,27,18,10],[12,23,28,23,14],[8,17,27,28,20],[5,13,24,30,28],[3,9,20,32,36],[2,6,17,33,42],[1,4,10,30,55]];
+function rollDiff(pts){const w=DIFF_DIST[rankFor(pts).i]||DIFF_DIST[0];let x=Math.random()*100;for(let i=0;i<5;i++){x-=w[i];if(x<0)return i+1}return 5}
 
 /* ---- performance: never kills alone ----
    eliminations 30%, assists 15%, objective participation 25%, damage 20%, team contribution 10%
