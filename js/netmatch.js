@@ -19,32 +19,51 @@ const NM={
  meta(){return{uid:AUTH.uid,name:AUTH.name,mmr:RK.mmr,pts:RK.pts,face:myFaceId()}},
 
  /* ================= ranked queue ================= */
+ device(){let d=localStorage.getItem('ca-dev');if(!d){d=this.uuid();localStorage.setItem('ca-dev',d)}return d},
+ /* reserve my place on the server (also resumes it if I was away under a minute) */
+ async hold(){
+  const r=await AUTH.sb.rpc('queue_join',{p_device:this.device()});
+  if(r.error){this.cancel(true);HOME.partyNote(r.error.message);return}
+  localStorage.setItem('ca-q','1');if(!this.searching)return;
+  if(!this.party){this.t0=+r.data||this.t0}this.track();
+ },
+ tick(){
+  if(TEAM.active){this.cancel();return}             /* training: never pulled into a match */
+  if(!document.hidden){AUTH.sb.rpc('queue_beat').then(()=>{},()=>{})}
+  this.mm();HOME.paintSearch();
+ },
+ async back(){
+  const away=this.hiddenAt?Date.now()-this.hiddenAt:0;this.hiddenAt=0;
+  if(!this.searching||away<60000)return;
+  this.cancel(true);await AUTH.sb.rpc('queue_settle');HOME.partyNote('Search cancelled: you were away for over 1 minute. Credit score -5.');
+ },
  joinQ(){
   if(this.q||!this.online())return;
   const ch=AUTH.sb.channel('ca-ranked-q',{config:{presence:{key:AUTH.uid},broadcast:{self:false}}});this.q=ch;
   ch.on('presence',{event:'sync'},()=>this.mm());
   ch.on('broadcast',{event:'q'},({payload})=>this.onQ(payload));
-  ch.subscribe(s=>{if(s==='SUBSCRIBED'){this.qr=true;if(this.searching)this.track()}});
+  ch.subscribe(s=>{if(s==='SUBSCRIBED'){this.qr=true;if(this.searching)this.hold()}});
  },
  leaveQ(){if(this.q){const c=this.q;this.q=null;this.qr=false;try{c.untrack()}catch(e){}try{AUTH.sb.removeChannel(c)}catch(e){}}},
  track(){
   if(!this.q||!this.qr||!this.searching||(this.party&&!this.partyLead))return;
   const mem=[this.meta()];if(this.party)mem.push(this.party);
-  this.tk={mode:'ranked',uid:AUTH.uid,since:this.t0,thr:this.thr,mmr:Math.round(mem.reduce((s,m)=>s+(m.mmr||MMR_START),0)/mem.length),party:mem};
+  this.tk={mode:'ranked',uid:AUTH.uid,since:this.t0,thr:this.thr,solo:this.solo,mmr:Math.round(mem.reduce((s,m)=>s+(m.mmr||MMR_START),0)/mem.length),party:mem};
   try{this.q.track(this.tk)}catch(e){}
  },
  search(){
   if(!this.online()||this.searching||TEAM.active||this.mp)return false;
   if(this.party&&!this.partyLead){return false}
-  this.searching=true;this.t0=Date.now();this.thr=Math.round((120+Math.random()*60)*1000);this.matched=new Set();
-  this.joinQ();this.track();
+  this.searching=true;this.t0=Date.now();this.thr=Math.round((30+Math.random()*10)*1000);this.solo=Math.round((8+Math.random()*17)*1000);this.matched=new Set();
+  if(this.q)this.hold();else this.joinQ();
   if(this.party)ONLINE.send({k:'pq',to:this.party.uid,on:1});
-  clearInterval(this.iv);this.iv=setInterval(()=>{this.mm();HOME.paintSearch()},1000);
+  clearInterval(this.iv);this.iv=setInterval(()=>this.tick(),1000);
   HOME.paintSearch();return true;
  },
  cancel(silent){
   if(!this.searching)return;this.searching=false;clearInterval(this.iv);this.iv=null;
   try{this.q&&this.q.untrack()}catch(e){}this.tk=null;
+  localStorage.removeItem('ca-q');if(!silent)AUTH.sb.rpc('queue_leave').then(()=>{},()=>{});
   if(this.party&&this.partyLead&&!silent)ONLINE.send({k:'pq',to:this.party.uid,on:0});
   HOME.paintSearch();
  },
@@ -57,14 +76,18 @@ const NM={
   this.qn=T.reduce((s,t)=>s+t.party.length,0);
   if(this.party&&!this.partyLead)return;
   const lead=T[0];if(!lead||lead.uid!==AUTH.uid)return;
-  const waited=Date.now()-lead.since,win=waited<30000?100:waited<60000?200:waited<90000?300:1e9; /* 0-100 excellent, up to 300 acceptable, 301+ only after a long wait */
+  const waited=Date.now()-lead.since,win=waited<10000?100:waited<25000?200:waited<40000?400:1e9; /* rank window widens while waiting */
   const pool=T.slice(1).filter(t=>Math.abs(t.mmr-lead.mmr)<=win).sort((a,b)=>Math.abs(a.mmr-lead.mmr)-Math.abs(b.mmr-lead.mmr));
   const sel=[lead];let n=lead.party.length;for(const t of pool)if(n+t.party.length<=10){sel.push(t);n+=t.party.length}
-  if(n<10&&waited<lead.thr)return;        /* enough real players, or the 2-3 minute wait is over */
+  /* 10 players: start now. Nobody eligible: 8-25 s. Some humans: 30-40 s, up to 61 s while more keep joining. */
+  const joining=sel.some(t=>t!==lead&&Date.now()-t.since<10000);
+  const limit=sel.length<2?lead.solo:joining?61000:lead.thr;
+  if(n<10&&waited<Math.min(limit,61000))return;
   this.form(sel);
  },
  /* two balanced teams; AI players fill what is left over (they look like any other player) */
- form(sel){
+ async form(sel){
+  if(this.forming)return;
   const humans=[],units=sel.map(t=>({mem:t.party,sum:t.party.reduce((s,m)=>s+(m.mmr||MMR_START),0),n:t.party.length}));
   units.sort((a,b)=>b.sum/b.n-a.sum/a.n);
   const team={R:{m:[],sum:0},B:{m:[],sum:0}};
@@ -77,9 +100,18 @@ const NM={
     /* the AI player's hidden MMR leans toward whatever makes the two teams even */
     const want=Math.round(avg+(Math.random()*60-30));
     roster.push({rid:'b'+(++bi),abs,name:humanName(used),face:botFace(),human:false,mmr:want,pts:Math.max(0,Math.round(avgPts+Math.random()*120-60))})}}
+  this.balanceBots(roster,avgPts);
   const p={k:'found',mid:this.uuid(),kind:'ranked',mode:'elim',size:5,diff:diffFromMmr(avg),roster,to:all.map(m=>m.uid),mapIds:bigMaps().map(m=>m.id)};
-  for(const u of p.to)if(u!==AUTH.uid)this.matched.add(u);
+  this.forming=true;let ok=false;
+  try{const r=await AUTH.sb.rpc('queue_claim',{p_match:p.mid,p_uids:p.to});ok=r.data===true}finally{this.forming=false}
+  if(!ok||!this.searching||!this.q)return;
   this.q.send({type:'broadcast',event:'q',payload:p});this.enterMatch(p);
+ },
+ /* random, rank-scaled AI levels, strongest first onto the weaker team */
+ balanceBots(roster,pts){
+  const bots=roster.filter(r=>!r.human),lv=bots.map(()=>rollDiff(pts)).sort((a,b)=>b-a),sum={R:0,B:0},left={R:0,B:0};
+  bots.forEach(b=>left[b.abs]++);
+  for(const l of lv){const k=['R','B'].filter(k=>left[k]).sort((a,b)=>sum[a]-sum[b])[0],b=bots.find(x=>x.abs===k&&!x.lvl);b.lvl=l;sum[k]+=l;left[k]--}
  },
  onQ(p){if(!p||p.k!=='found'||!Array.isArray(p.to)||!p.to.includes(AUTH.uid)||this.mp)return;this.enterMatch(p)},
 
@@ -163,7 +195,8 @@ const NM={
   else if(m.k==='pacc'&&this.pendingInv===m.from){this.pendingInv=null;this.party={uid:m.from,name:m.name,mmr:m.mmr||MMR_START,pts:m.pts||0,face:m.face||''};this.partyLead=true;HOME.paintParty()}
   else if(m.k==='pdec'&&this.pendingInv===m.from){this.pendingInv=null;HOME.partyNote(String(m.name||'The player')+' declined the duo invite.')}
   else if(m.k==='pleave'&&this.party&&this.party.uid===m.from){const n=this.party.name;this.party=null;this.partyLead=false;this.cancel(true);HOME.partyNote(n+' left the duo.');HOME.paintParty()}
-  else if(m.k==='pq'&&this.party&&this.party.uid===m.from){this.searching=!!m.on;this.t0=Date.now();clearInterval(this.iv);if(m.on){this.joinQ();this.iv=setInterval(()=>{this.mm();HOME.paintSearch()},1000)}HOME.paintSearch()}
+  else if(m.k==='pq'&&this.party&&this.party.uid===m.from){if(m.on&&TEAM.active){ONLINE.send({k:'pleave',to:m.from});this.party=null;HOME.paintParty();return} /* I am training: leave the duo, keep playing */
+   this.searching=!!m.on;this.t0=Date.now();clearInterval(this.iv);if(m.on){if(this.q)this.hold();else this.joinQ();this.iv=setInterval(()=>this.tick(),1000)}else{AUTH.sb.rpc('queue_leave').then(()=>{},()=>{})}HOME.paintSearch()}
  },
  acceptInv(){const m=this.pinv;if(!m)return;this.pinv=null;HOME.hidePinv();
   this.party={uid:m.from,name:m.name,mmr:m.mmr||MMR_START,pts:m.pts||0,face:m.face||''};this.partyLead=false;
@@ -214,3 +247,6 @@ const NM={
 {const _st=ONLINE.status.bind(ONLINE);ONLINE.status=function(){if(TEAM.active||NM.mp)return 'duel';if(NM.searching)return 'search';return _st()}}
 ONLINE.label.duel='In a match';ONLINE.label.search='Looking for a match';
 addEventListener('pagehide',()=>{if(NM.party)try{ONLINE.send({k:'pleave',to:NM.party.uid})}catch(e){}});
+
+/* leaving the app keeps the queue for 1 minute */
+document.addEventListener('visibilitychange',()=>{if(document.hidden)NM.hiddenAt=Date.now();else if(NM.online())NM.back()});
