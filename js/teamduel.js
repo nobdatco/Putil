@@ -120,7 +120,7 @@ const TEAM={
  rollSkill(){
   const hum=this.members.filter(m=>m.human||m.me),pts=hum.length?hum.reduce((s,m)=>s+(m.me?RK.pts:(m.pts||0)),0)/hum.length:RK.pts;this.refPts=pts;
   for(const m of this.members)if(!m.human&&!m.me)this.skill(m)},
- skill(m){m.lvl=this.kind==='ranked'||this.kind==='classic'?rollDiff(this.refPts||0):(this.diff||2);m.D=DIFF[m.lvl]||this.D},
+ skill(m){const r=((this.cfg&&this.cfg.roster)||[]).find(x=>x.rid===m.rid);m.lvl=(r&&r.lvl)||(this.kind==='ranked'||this.kind==='classic'?rollDiff(this.refPts||0):(this.diff||2));m.D=DIFF[m.lvl]||this.D},
  /* ---------- AI player brain ---------- */
  think(e,dt){
   if(e.puppet){this.puppetStep(e,dt);return}
@@ -148,7 +148,7 @@ const TEAM={
  pickTarget(e){
   const p=e.g.position,list=[];
   if(e.team==='B'){if(!this.meDead)list.push(TEAM_ME);for(const a of this.A)if(a.alive)list.push(a)}else for(const b of this.B)if(b.alive)list.push(b);
-  let best=null,bd=1e9;for(const c of list){const q=c===TEAM_ME?P.pos:c.g.position,d=Math.hypot(q.x-p.x,q.z-p.z);if(d<bd){bd=d;best=c}}
+  let best=null,bd=1e9;for(const c of list){const q=c===TEAM_ME?P.pos:c.g.position,hum=c===TEAM_ME||(c.m&&c.m.human),crowd=hum?this.all.filter(o=>o!==e&&o.tg===c).length:0,d=Math.hypot(q.x-p.x,q.z-p.z)+Math.max(0,crowd-1)*12;if(d<bd){bd=d;best=c}}
   return best;
  },
  botShoot(e,tg,dist){
