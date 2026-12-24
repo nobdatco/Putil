@@ -79,7 +79,7 @@ const HOME={
   const s=NM.searching,sec=Math.floor((Date.now()-NM.t0)/1000),mm=Math.floor(sec/60),ss=String(sec%60).padStart(2,'0');
   const memberOnly=NM.party&&!NM.partyLead;
   if($('rFind')){$('rFind').hidden=s||!!memberOnly;$('rCancel').hidden=!s||!!memberOnly;$('rBack').disabled=false;$('rFind').disabled=!this.onlineOk();
-   $('rSearch').hidden=!s;$('rSearch').innerHTML=s?'<div class="spin"></div><div><b>Searching for players… '+mm+':'+ss+'</b><small>'+Math.max(1,NM.qn)+' searching right now · players with a similar rank are matched first</small></div>':'';
+   $('rSearch').hidden=!s;$('rSearch').innerHTML=s?'<div class="spin"></div><div><b>Searching for players… '+mm+':'+ss+'</b><small>'+Math.max(1,NM.qn)+' searching right now · credit score '+(RK.credit??100)+'</small></div>':'';
    if(memberOnly&&!s)$('rMsg').textContent='Your duo partner '+NM.party.name+' starts the search.'}
   const pill=$('qPill');pill.hidden=!s;if(s)pill.textContent='Searching '+mm+':'+ss+' · tap to cancel';
  },
