@@ -68,6 +68,8 @@ const RK={pts:0,mmr:MMR_START,w:0,l:0,d:0,peak:0,k:0,de:0,a:0,dmg:0,best:0,leave
   if(AUTH.kind!=='online'||!AUTH.sb||!AUTH.uid){this.err='offline';return}
   try{
    try{await AUTH.sb.rpc('ranked_settle')}catch(e){} /* a ranked match you closed without finishing counts as left */
+   try{const c=await AUTH.sb.rpc('queue_settle');if(!c.error)this.credit=c.data;
+    if(localStorage.getItem('ca-q'))setTimeout(()=>{localStorage.removeItem('ca-q');NM.search()},500)}catch(e){} /* reopened in time: resume */
    const r=await AUTH.sb.from('ranked_stats').select('*').eq('id',AUTH.uid).maybeSingle();
    if(r.error)throw r.error;
    if(r.data){const x=r.data;this.pts=x.points;this.mmr=x.mmr;this.w=x.wins;this.l=x.losses;this.d=x.draws;this.peak=x.peak;this.k=x.kills||0;this.de=x.deaths||0;this.a=x.assists||0;this.dmg=+x.damage||0;this.best=x.best_streak||0;this.leaves=x.leaves||0}
